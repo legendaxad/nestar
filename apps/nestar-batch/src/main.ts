@@ -3,6 +3,6 @@ import { nestar_apiBatchModule } from './nestar-batch.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(nestar_apiBatchModule);
-  await app.listen(process.env.port ?? 3000);
+  await app.listen(process.env.PORT_BATCH ?? 3000);
 }
 bootstrap();

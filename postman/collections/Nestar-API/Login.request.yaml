@@ -1,0 +1,18 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation Signup($input: LoginInput!) {
+      login(input: $input)
+     
+  }
+variables: |-
+  {
+    "input":{
+      "memberNick":"Mssssn",
+      "memberPassword":"kyle2020"
+    }
+  }
+settings: {}
+schema:
+  source: auto
+order: 2000

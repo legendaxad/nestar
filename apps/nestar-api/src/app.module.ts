@@ -7,7 +7,6 @@ import { ApolloDriver } from '@nestjs/apollo';
 import { AppResolver } from './app.resolvers';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
-import { MemberResolver } from './coomponents/member/member.resolver';
 @Module({
 	imports: [
 		ConfigModule.forRoot(),
@@ -21,6 +20,6 @@ import { MemberResolver } from './coomponents/member/member.resolver';
 		DatabaseModule,
 	],
 	controllers: [AppController],
-	providers: [AppService, AppResolver, MemberResolver],
+	providers: [AppService, AppResolver],
 })
 export class AppModule {}

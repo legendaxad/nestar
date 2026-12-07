@@ -8,14 +8,11 @@ export class MemberResolver {
 	constructor(private readonly memberService: MemberService) {}
 	@Mutation(() => Member)
 	public async signup(@Args('input') input: MemberInput): Promise<Member> {
-		console.log('input: ', input);
 		console.log('Mutation:Signup');
 		return await this.memberService.signup(input);
 	}
 	@Mutation(() => Member)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
-		console.log('input: ', input);
-
 		console.log('Mutation:login');
 		return await this.memberService.login(input);
 	}

@@ -39,4 +39,4 @@ variables: |-
 settings: {}
 schema:
   source: auto
-order: 2000
+order: 1000

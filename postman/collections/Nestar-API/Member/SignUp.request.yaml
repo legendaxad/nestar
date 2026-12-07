@@ -32,12 +32,12 @@ query: |
 variables: |-
   {
     "input":{
-      "memberNick":"alex",
+      "memberNick":"Kyle",
       "memberPassword":"kyle2020",
-      "memberPhone":"32323232"
+      "memberPhone":"01082302277"
     }
   }
 settings: {}
 schema:
   source: auto
-order: 1000
+order: 2000

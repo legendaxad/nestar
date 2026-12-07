@@ -7,8 +7,8 @@ export enum Message {
 	DELETE_FAILED = 'Failed to delete the record. Please try again.',
 	UPLOAD_FAILED = 'File upload failed. Please try again.',
 	BAD_REQUEST = 'Invalid request. Please check your input and try again.',
-
-	NO_MEMBER_NICK = 'Member nickname is required.',
+	USED_MEMBER_NICK_OR_PHONE = 'The member nick or phone number is already in use. Please choose a different one.',
+	NO_MEMBER_NICK = 'No member with that member nick.',
 	BLOCKED_MEMBER = 'Your account has been blocked. Please contact support.',
 	WRONG_PASSWORD = 'Incorrect password. Please try again.',
 	NOT_AUTHENTICATED = 'You are not authenticated. Please log in to continue.',

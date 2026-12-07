@@ -18,8 +18,8 @@ export class MemberService {
 			//TODO Authentication via Token
 			return result;
 		} catch (err) {
-			console.log('err: Service.model: ', err);
-			throw new BadRequestException(err);
+			console.log('err: Service.model: ', err instanceof Error ? err.message : err);
+			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 	public async login(input: LoginInput): Promise<Member> {

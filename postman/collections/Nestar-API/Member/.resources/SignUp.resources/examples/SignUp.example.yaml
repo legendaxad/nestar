@@ -1,0 +1,95 @@
+$kind: graphql-example
+auth:
+  type: noauth
+request:
+  url: http://localhost:3007/graphql
+  query: |
+    mutation Signup($input: MemberInput!) {
+        signup(input: $input) {
+            _id
+            memberType
+            memberStatus
+            memberAuthType
+            memberPhone
+            memberNick
+            memberFullName
+            memberImage
+            memberAddress
+            memberDesc
+            memberProperties
+            memberArticles
+            memberFollowers
+            memberFollowings
+            memberPoints
+            memberLikes
+            memberViews
+            memberComments
+            memberRank
+            memberWarnings
+            memberBlocks
+            deletedAt
+            createdAt
+            updatedAt
+        }
+    }
+  variables: |-
+    {
+      "input":{
+        "memberNick":"kyle",
+        "memberPassword":"kyle2020",
+        "memberPhone":"01082307722"
+      }
+    }
+  operationType: mutation
+  operationName: Signup
+response:
+  events:
+    - id: d1e13f31-032d-40a2-8359-00a0c595d042
+      type: received-response
+      content: |-
+        {
+            "data": {
+                "signup": {
+                    "_id": "6b1a70c6e4d67c85efd2aad8",
+                    "memberType": "USER",
+                    "memberStatus": "ACTIVE",
+                    "memberAuthType": "PHONE",
+                    "memberPhone": "01082307722",
+                    "memberNick": "Akmal",
+                    "memberFullName": null,
+                    "memberImage": "",
+                    "memberAddress": null,
+                    "memberDesc": null,
+                    "memberProperties": 0,
+                    "memberArticles": 0,
+                    "memberFollowers": 0,
+                    "memberFollowings": 0,
+                    "memberPoints": 0,
+                    "memberLikes": 0,
+                    "memberViews": 0,
+                    "memberComments": 0,
+                    "memberRank": 0,
+                    "memberWarnings": 0,
+                    "memberBlocks": 0,
+                    "deletedAt": null,
+                    "createdAt": "2026-12-10T09:28:38.711Z",
+                    "updatedAt": "2026-12-10T09:28:38.711Z"
+                }
+            }
+        }
+  http:
+    status: 200 OK
+    headers:
+      X-Powered-By: Express
+      cache-control: no-store
+      Content-Type: application/json; charset=utf-8
+      Content-Length: "546"
+      ETag: W/"222-7Bbymfas6aAqX8LZHJguwOEQ1Qw"
+      Date: Thu, 10 Dec 2026 09:28:38 GMT
+      Connection: keep-alive
+      Keep-Alive: timeout=5
+    body: |
+      {"data":{"signup":{"_id":"6b1a70c6e4d67c85efd2aad8","memberType":"USER","memberStatus":"ACTIVE","memberAuthType":"PHONE","memberPhone":"01082307722","memberNick":"Akmal","memberFullName":null,"memberImage":"","memberAddress":null,"memberDesc":null,"memberProperties":0,"memberArticles":0,"memberFollowers":0,"memberFollowings":0,"memberPoints":0,"memberLikes":0,"memberViews":0,"memberComments":0,"memberRank":0,"memberWarnings":0,"memberBlocks":0,"deletedAt":null,"createdAt":"2026-12-10T09:28:38.711Z","updatedAt":"2026-12-10T09:28:38.711Z"}}}
+schema:
+  source: auto
+order: 1000

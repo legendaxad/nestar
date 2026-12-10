@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nestar API darsi</title>
+<meta name="claude:search" content="NestJS GraphQL API ning toʻrtta commitini oʻzbek tilida tushuntiruvchi dars sahifasi: global validatsiya pipe, global xatolarni formatlash va logging interceptor. Soʻrov yoʻlini bekatlar sifatida koʻrsatadi va misol soʻrovlar bilan ishga tushirish mumkin; oldin va keyin kod farqlari, qatorma-qator izohlar, qidiruvli lugʻat va javobli savollar bor. Dars qoʻllanmasi yoki backend darsligi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lecture handout a teacher projects and students reread later
+   IDEA a transit line map: a request is a passenger riding through NestJS stations
+   PICTURE the request route, runnable with four example requests, showing console and client output
+   COLOUR white, ink #101418, yellow #ffd84a only for the active station and the key point, slate rules
+   TYPE Manrope 800 display + Manrope text, JetBrains Mono for code
+   LAYOUT title and commit figures across the top, route full width beneath, outputs side by side; phone stacks the route vertically */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#101418,#e8edf2);--mut:light-dark(#566170,#9aa6b3);--line:light-dark(#e1e5ea,#27313b);--pan:light-dark(#f4f6f8,#161e26);--code:light-dark(#f7f8fa,#0a0e12);--hi:#ffd84a;--ok:light-dark(#0b7a43,#56d394);--bad:light-dark(#c42b2b,#ff8080);--add:light-dark(#e6f6ec,#10291b);--del:light-dark(#fdeaea,#311616);--blue:light-dark(#1f5fbf,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;margin-bottom:12px}
+h3{font-size:19px;font-weight:700;margin:28px 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+p code,li code,dd code,td code{font-size:.88em;background:var(--pan);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:18px;color:var(--mut);margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.commits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cm{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.cm:hover,.cm:focus-visible{border-color:var(--ink)}
+.cm b{display:block;font-size:15px;line-height:1.3}
+.cm span{font-size:13px;color:var(--mut)}
+.cm .h{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink);background:var(--hi);color:#101418;padding:0 6px;border-radius:4px;margin-right:6px}
+.route{background:var(--pan);border-block:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.ctl .lab{font-weight:700;margin-right:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.track{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.track::before{content:"";position:absolute;left:4%;right:4%;top:23px;height:6px;border-radius:3px;background:var(--line)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.dot{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;background:var(--bg);border:5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:16px;transition:background .25s,border-color .25s,transform .25s}
+.st b{font-size:14px;line-height:1.25}
+.st small{font-size:13px;color:var(--mut);line-height:1.3}
+.zone{font-size:13px;font-weight:700;color:var(--mut)}
+.st.on .dot{background:var(--hi);border-color:#101418;color:#101418;transform:scale(1.08)}
+.st.pass .dot{border-color:var(--ok);background:var(--bg);color:var(--ok)}
+.st.fail .dot{border-color:var(--bad);background:var(--bad);color:#fff}
+.st.skip{opacity:.35}
+.st.tag .dot{border-color:#101418;background:var(--hi);color:#101418}
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:26px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.panel pre{margin:0;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.note{font-size:15px;margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.note b{background:var(--hi);color:#101418;padding:0 4px;border-radius:3px}
+.small{font-size:13px;color:var(--mut)}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px}
+nav.scroll a:hover{background:var(--pan)}
+@media(max-width:900px){nav.scroll{position:static}}
+.scroll{overflow-x:auto}
+section.c{border-bottom:1px solid var(--line)}
+.chead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:8px}
+.chead .h{font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--hi);color:#101418;padding:2px 8px;border-radius:5px}
+.chead .meta{color:var(--mut);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.ps{border-left:4px solid var(--line);padding-left:16px}
+.ps.after{border-color:var(--ok)}
+.ps h3{margin-top:0}
+.file{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mut)}
+.fh button{min-height:34px;padding:4px 12px;font-size:13px}
+.file pre{margin:0;padding:10px 0;font-size:13.5px;line-height:1.55;overflow-x:auto}
+.file pre span{display:block;padding:0 14px;white-space:pre}
+.file pre .a{background:var(--add)}
+.file pre .d{background:var(--del)}
+.file pre .a::before{content:"+ ";color:var(--ok)}
+.file pre .d::before{content:"− ";color:var(--bad)}
+.file pre .n::before{content:"  "}
+.file pre .x{color:var(--mut)}
+ol.lines{padding-left:22px;margin:0}
+ol.lines li{margin-bottom:10px;max-width:72ch}
+.key{background:var(--hi);color:#101418;border-radius:10px;padding:14px 18px;margin-top:22px;font-weight:600;max-width:820px}
+.terms{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.terms a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--ink)}
+.terms a:hover{border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.gl-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;width:min(100%,360px);padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.gi{padding:16px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+.gi:target{background:color-mix(in srgb,var(--hi) 30%,transparent);outline:8px solid color-mix(in srgb,var(--hi) 30%,transparent)}
+.gi dt{font-weight:800;font-size:17px}
+.gi dt small{font-weight:600;color:var(--mut);font-size:13px;margin-left:8px}
+.gi dd{margin:6px 0 0}
+.gi dd p{margin-bottom:8px}
+.gi pre{font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 12px;overflow-x:auto;margin:6px 0 0}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:17px;min-height:32px}
+details > div{margin-top:10px}
+.qs{max-width:900px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}.track::before{display:none}.gl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.out,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.commits{grid-template-columns:minmax(0,1fr)}
+.track{grid-template-columns:minmax(0,1fr);row-gap:0}
+.track::before{display:block;left:23px;right:auto;top:10px;bottom:10px;width:6px;height:auto}
+.st{flex-direction:row;text-align:left;align-items:center;gap:14px;padding:6px 0}
+.st .txt{display:flex;flex-direction:column}
+table{font-size:13px}th,td{padding:6px 4px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l) ": ";font-weight:700}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dot{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Nestar API: validatsiya, xatolar va logging</h1>
+   <p class="lede">2026-yil 7-dekabrdagi toʻrtta commit, bitta umumiy gʻoya bilan: har bir resolverda bir xil ishni takrorlamaslik, uni <strong>bir marta, global</strong> qilish. Validatsiya global pipe ga, xatolarni qayta ishlash <code>formatError</code> ga, logging esa global interceptor ga koʻchiriladi.</p>
+  </div>
+  <div class="commits">
+   <a class="cm" href="#commit-1"><span class="h">4bd260d</span><span>6 fayl · +12 −7</span><b>Global validatsiya pipe</b></a>
+   <a class="cm" href="#commit-2"><span class="h">3b52c68</span><span>5 fayl · +25 −22</span><b>Global xatolarni qayta ishlash</b></a>
+   <a class="cm" href="#commit-3"><span class="h">7389b98</span><span>4 fayl · +15 −4</span><b>Logging interceptor, birinchi variant</b></a>
+   <a class="cm" href="#commit-4"><span class="h">ec36077</span><span>1 fayl · +34 −4</span><b>REST va GraphQL uchun logging</b></a>
+  </div>
+ </div>
+</header>
+
+<section class="band route" id="route" aria-labelledby="route-h">
+ <div class="wrap">
+  <h2 id="route-h">Har bir soʻrov oʻtadigan yoʻl</h2>
+  <p>Soʻrovni bekatlardan oʻtayotgan yoʻlovchi deb tasavvur qiling: u bekatlardan aynan shu tartibda oʻtadi. Misol soʻrovni tanlang: u qayerdan oʻtishini, qayerda toʻxtashini, server konsolga nima chiqarishini va Postman nima olishini koʻrasiz. Commitni tanlasangiz, u oʻzgartirgan bekatlar belgilanadi.</p>
+  <div class="ctl" role="group" aria-label="Misol soʻrovlar">
+   <span class="lab">Soʻrov yuborish:</span>
+   <button data-s="ok" aria-pressed="false">Signup, toʻgʻri</button>
+   <button data-s="short" aria-pressed="false">Signup, nick "al"</button>
+   <button data-s="dup" aria-pressed="false">Signup, nick band</button>
+   <button data-s="pw" aria-pressed="false">Login, parol notoʻgʻri</button>
+  </div>
+  <div class="ctl" role="group" aria-label="Commitni belgilash">
+   <span class="lab">Commitni koʻrsatish:</span>
+   <button data-c="1" aria-pressed="false">4bd260d</button>
+   <button data-c="2" aria-pressed="false">3b52c68</button>
+   <button data-c="3" aria-pressed="false">7389b98</button>
+   <button data-c="4" aria-pressed="false">ec36077</button>
+  </div>
+  <ol class="track" id="track"></ol>
+  <div class="out">
+   <div class="panel"><h3>Server konsoli (Nest ishlayotgan terminal)</h3><pre id="o-log" aria-live="polite"></pre></div>
+   <div class="panel"><h3>Mijoz oladi (Postman javobi)</h3><pre id="o-res"></pre></div>
+  </div>
+  <div class="note" id="o-note"></div>
+  <p class="small" style="margin-top:10px">Natijalar shu kod va oʻrnatilgan versiyalar (@nestjs/apollo 12, Apollo Server 4) asosida tuzilgan real misollar. ID, vaqt va kesilish joylari sizning kompyuteringizda boshqacha boʻladi.</p>
+ </div>
+</section>
+
+<nav class="scroll" aria-label="Boʻlimlar">
+ <a href="#route">Yoʻl</a><a href="#commit-1">1 · Validatsiya</a><a href="#commit-2">2 · Xatolar</a><a href="#commit-3">3 · Interceptor</a><a href="#commit-4">4 · Logging</a><a href="#improve">Yaxshilash</a><a href="#questions">Savollar</a><a href="#glossary">Lugʻat</a>
+</nav>
+
+<!-- ============ COMMIT 1 ============ -->
+<section class="band c" id="commit-1">
+ <div class="wrap">
+  <div class="chead"><span class="h">4bd260d</span><h2>1-commit: har bir kiruvchi maʼlumotni bitta joyda tekshirish</h2><span class="meta">fix: integrate global pipe validation · 10:21</span></div>
+  <div class="two">
+   <div class="ps"><h3>Oldin</h3><p>Validatsiya faqat <code>signup</code> metodi ustidagi <code>@UsePipes(ValidationPipe)</code> orqali yoqilgan edi. <code>login</code> da hech qanday tekshiruv yoʻq edi, shuning uchun boʻsh nick bilan login soʻrovi bazagacha yetib borardi. Har bir yangi resolverga ham alohida dekorator yozish kerak boʻlardi, va uni unutib qoʻyish oson.</p></div>
+   <div class="ps after"><h3>Keyin</h3><p><code>main.ts</code> dagi bitta qator, <code>app.useGlobalPipes(new ValidationPipe())</code>, ilovadagi barcha resolver va controllerlarning argumentlarini tekshiradi. Qoidalar DTO klasslarida (<code>MemberInput</code>, <code>LoginInput</code>) qoladi, pipe esa ularni hamma joyda qoʻllaydi.</p></div>
+  </div>
+
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/main.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c1-main"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/components/member/member.resolver.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c1-res"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/libs/dto/member/member.input.ts (oʻzgarmagan; pipe oʻqiydigan qoidalar shu yerda)</span><button data-copy>Nusxalash</button></div><pre data-src="c1-dto"></pre></div>
+
+  <h3>Qatorma-qator</h3>
+  <ol class="lines">
+   <li><code>import { ValidationPipe } from '@nestjs/common'</code>: Nest ning tayyor pipe ini olib keladi. U ichida <code>class-validator</code> va <code>class-transformer</code> paketlaridan foydalanadi.</li>
+   <li><code>app.useGlobalPipes(new ValidationPipe())</code>: butun ilova uchun bitta pipe obyektini roʻyxatdan oʻtkazadi. U har bir handlerdan oldin ishlaydi. Turi klass boʻlgan har bir argumentni, masalan <code>@Args('input') input: MemberInput</code> ni, oddiy JSON dan <code>MemberInput</code> obyektiga aylantiradi va undagi barcha dekoratorlarni (<code>@IsNotEmpty</code>, <code>@Length(3, 12)</code> va boshqalar) tekshiradi.</li>
+   <li>Biror qoida bajarilmasa, pipe <code>BadRequestException</code> (HTTP 400) tashlaydi va resolver <strong>umuman ishlamaydi</strong>. Bazaga murojaat ham boʻlmaydi.</li>
+   <li><code>signup</code> dan <code>@UsePipes(ValidationPipe)</code> olib tashlandi. Agar qoldirilsa, validatsiya ikki marta ishlardi: bir marta global, bir marta metod ustida.</li>
+   <li><code>return this.memberService.login(input)</code> qatori <code>return await this.memberService.login(input)</code> ga oʻzgardi. <code>await</code> boʻlmasa, funksiya Promise ni darhol qaytaradi. Promise xato bilan tugashidan oldin <code>try</code> bloki tugab boʻladi, shuning uchun <code>catch</code> xatoni koʻrmaydi. <code>await</code> bilan funksiya <code>try</code> ichida kutadi, va rejection <code>catch</code> ushlay oladigan throw ga aylanadi.</li>
+   <li>Postman: Login va SignUp soʻrovlari <code>Member</code> papkasiga koʻchirildi, keyingi modul uchun boʻsh <code>Property</code> papkasi qoʻshildi. Har bir papka <code>$kind: collection</code> yozilgan <code>definition.yaml</code> fayli. <code>order</code> raqamlari faqat koʻrinish tartibini belgilaydi.</li>
+  </ol>
+  <div class="key">Xulosa: qoidalar DTO da yashaydi, ularni qoʻllash esa bitta global pipe da. Resolver validatsiyani unutib qololmaydi.</div>
+  <div class="terms"><a href="#g-pipe">Pipe</a><a href="#g-validationpipe">ValidationPipe</a><a href="#g-global">Global va lokal</a><a href="#g-dto">DTO</a><a href="#g-classvalidator">class-validator</a><a href="#g-decorator">Dekorator</a><a href="#g-bootstrap">main.ts va bootstrap</a><a href="#g-promise">Promise</a><a href="#g-await">async / await</a><a href="#g-returnawait">return await</a><a href="#g-postman">Postman collection</a></div>
+ </div>
+</section>
+
+<!-- ============ COMMIT 2 ============ -->
+<section class="band c" id="commit-2">
+ <div class="wrap">
+  <div class="chead"><span class="h">3b52c68</span><h2>2-commit: barcha xatolarni bitta joyda shakllantirish</h2><span class="meta">feat: develop global error handling system · 10:52</span></div>
+  <div class="two">
+   <div class="ps"><h3>Oldin</h3><p>Har bir resolver chaqiruvni <code>try/catch</code> ga oʻrab, <code>new InternalServerErrorException(err)</code> ni qayta tashlardi. Natijada har qanday xato 500 "server xatosi" boʻlib qolardi, hatto foydalanuvchi shunchaki band nickni kiritgan boʻlsa ham. Mijozga xom Mongo xatosi va uzun stack trace ham borardi.</p></div>
+   <div class="ps after"><h3>Keyin</h3><p>Resolverlarda <code>try/catch</code> yoʻq. Servis <code>Message</code> enumidagi xabar bilan maʼnoli exception tashlaydi. Har bir GraphQL xatosi <code>app.module.ts</code> dagi <code>formatError</code> orqali oʻtadi va u faqat toza <code>message</code> va <code>code</code> ni qaytaradi.</p></div>
+  </div>
+
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/app.module.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c2-app"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/components/member/member.resolver.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c2-res"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/components/member/member.service.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c2-svc"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/libs/enums/common.enum.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c2-enum"></pre></div>
+
+  <h3>Qatorma-qator</h3>
+  <ol class="lines">
+   <li><code>import { T } from './libs/types/common'</code>: <code>T</code> bu <code>interface T { [key: string]: any }</code>, yaʼni istalgan kalitlarga ega boʻlishi mumkin boʻlgan obyekt. U ishlatiladi, chunki GraphQL xatosining shakli qayerdan kelganiga qarab oʻzgaradi.</li>
+   <li><code>formatError: (error: T) =&gt; { ... }</code>: Apollo Server opsiyasi. Apollo bu funksiyani javob yozishdan oldin har bir xato uchun bir marta chaqiradi. U nima qaytarsa, mijoz shuni koʻradi.</li>
+   <li><code>message: a?.b?.c || x?.y || error?.message</code>: odamga tushunarli xabarni uch joydan, tartib bilan qidiradi va birinchi mavjud boʻlganini oladi. <code>?.</code> biror qavat boʻlmasa yiqilmasdan <code>undefined</code> beradi. <code>||</code> chap tomon boʻsh boʻlsa keyingi variantga oʻtadi. Birinchi ikki yoʻl Apollo/Nest ning eski versiyalariga mos keladi. Bu loyihada (@nestjs/apollo 12, Apollo 4) Nest exception xabarini allaqachon <code>error.message</code> ga koʻchirib qoʻygan, shuning uchun javobni uchinchi variant beradi.</li>
+   <li><code>extensions: { code: error?.extensions?.code }</code>: faqat mashina oʻqiydigan kodni qoldiradi, masalan <code>BAD_REQUEST</code> yoki <code>INTERNAL_SERVER_ERROR</code>. Qolgan hammasi (stack trace, <code>originalError</code>, <code>locations</code>, <code>path</code>) tashlab yuboriladi, shuning uchun ichki maʼlumotlar mijozga chiqib ketmaydi.</li>
+   <li>Resolver: ikkala <code>try/catch</code> bloki va ishlatilmay qolgan <code>InternalServerErrorException</code> importi oʻchirildi. Servisda tashlangan exception endi resolver orqali Apollo ga oʻz status kodini saqlagan holda toʻgʻridan-toʻgʻri yetib boradi.</li>
+   <li>Servis <code>signup</code>: <code>err instanceof Error ? err.message : err</code> butun obyekt oʻrniga haqiqiy <code>Error</code> ning faqat qisqa matnini log qiladi. TypeScript da ushlangan <code>err</code> ning turi <code>unknown</code>, shuning uchun <code>.message</code> ni oʻqishdan oldin uni tekshirish kerak.</li>
+   <li>Servis <code>signup</code>: <code>throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE)</code> yaratish muvaffaqiyatsiz boʻlsa, tushunarli gap bilan 400 qaytaradi. Odatdagi sabab nick yoki telefondagi unique index tufayli MongoDB ning duplicate-key xatosi (E11000).</li>
+   <li>Enum: yangi <code>USED_MEMBER_NICK_OR_PHONE</code> xabari qoʻshildi, <code>NO_MEMBER_NICK</code> esa login da aslida nimani bildirishini aytadigan qilib qayta yozildi: bunday nickli aʼzo yoʻq.</li>
+   <li>Postman: boʻsh <code>New Request.request.yaml</code> fayli tasodifan commit qilingan, uni oʻchirish mumkin.</li>
+  </ol>
+  <h3>Nest exception ni qanday qilib GraphQL xatosiga aylantiradi</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Qadam</th><th>Kim bajaradi</th><th>Nima boʻladi</th></tr></thead>
+   <tbody>
+    <tr><td>1</td><td>Sizning servisingiz</td><td><code>throw new BadRequestException('The member nick…')</code> obyekt yaratadi: <code>status: 400</code>, <code>message</code> va <code>response: { statusCode: 400, message, error: 'Bad Request' }</code>.</td></tr>
+    <tr><td>2</td><td>GraphQL dvigateli</td><td>Throw ni ushlaydi va uni maydon <code>path</code> i (<code>["signup"]</code>) bilan <code>GraphQLError</code> ga oʻraydi.</td></tr>
+    <tr><td>3</td><td>@nestjs/apollo</td><td>HTTP exception ekanini koʻradi va statusni kodga aylantiradi: 400 → <code>BAD_REQUEST</code>, 401 → <code>UNAUTHENTICATED</code>, 403 → <code>FORBIDDEN</code>, qolganlari → <code>INTERNAL_SERVER_ERROR</code>. <code>response</code> ni <code>extensions.originalError</code> ga qoʻyadi.</td></tr>
+    <tr><td>4</td><td>Sizning <code>formatError</code> ingiz</td><td><code>message</code> va <code>extensions.code</code> ni qoldiradi, qolganini tashlaydi.</td></tr>
+    <tr><td>5</td><td>Apollo Server</td><td><code>{ "errors": [ … ], "data": null }</code> ni yozadi. GraphQL xatolari odatda baribir HTTP 200 qaytaradi. Haqiqiy holat <code>code</code> da boʻladi.</td></tr>
+   </tbody>
+  </table></div>
+  <div class="key">Xulosa: servislar toʻgʻri xabar bilan toʻgʻri exception tashlaydi, tashqi dunyo nimani koʻrishini esa <code>formatError</code> hal qiladi.</div>
+  <div class="terms"><a href="#g-exception">Exception va throw</a><a href="#g-trycatch">try / catch</a><a href="#g-httpexception">HttpException</a><a href="#g-400">BadRequestException</a><a href="#g-500">InternalServerErrorException</a><a href="#g-formaterror">formatError</a><a href="#g-extensions">extensions va code</a><a href="#g-optional">Optional chaining ?.</a><a href="#g-or">|| bilan zaxira qiymat</a><a href="#g-index">Index signature (T turi)</a><a href="#g-unknown">unknown va instanceof</a><a href="#g-enum">Enum</a><a href="#g-e11000">E11000 duplicate key</a><a href="#g-apollo">Apollo Server</a></div>
+ </div>
+</section>
+
+<!-- ============ COMMIT 3 ============ -->
+<section class="band c" id="commit-3">
+ <div class="wrap">
+  <div class="chead"><span class="h">7389b98</span><h2>3-commit: har bir handlerdan oldin va keyin ishlaydigan oʻram</h2><span class="meta">feat: standard integration of logging interceptor · 10:58</span></div>
+  <div class="two">
+   <div class="ps"><h3>Oldin</h3><p>Logging har joyda tarqoq edi: har bir resolverda <code>console.log('input: ', input)</code>, servisda esa <code>console.log(response)</code>. Oxirgisi aʼzo hujjatini, parol bilan birga chiqarardi. Vaqt oʻlchovi yoʻq edi.</p></div>
+   <div class="ps after"><h3>Keyin</h3><p>Yangi <code>LoggingInterceptor</code> (NestJS hujjatlaridagi standart misol) har bir handlerni oʻraydi. U "Before…" ni chiqaradi, handlerni ishga tushiradi, soʻng "After… 12ms" ni chiqaradi. U <code>main.ts</code> da bir marta roʻyxatdan oʻtkaziladi, tarqoq loglar esa olib tashlandi.</p></div>
+  </div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/libs/interceptor/Logging.interceptor.ts (yangi fayl)</span><button data-copy>Nusxalash</button></div><pre data-src="c3-int"></pre></div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/main.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c3-main"></pre></div>
+  <div class="file"><div class="fh"><span>member.resolver.ts va member.service.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c3-rm"></pre></div>
+
+  <h3>Qatorma-qator</h3>
+  <ol class="lines">
+   <li><code>@Injectable()</code>: klassni Nest yaratishi va inject qilishi mumkin ekanini belgilaydi. Bu yerda u <code>new</code> bilan qoʻlda yaratiladi, shuning uchun dekorator odat boʻyicha qoʻyilgan, lekin keyinchalik interceptor ni DI orqali berish imkonini beradi.</li>
+   <li><code>implements NestInterceptor</code>: klassda <code>intercept(context, next)</code> metodi borligi haqida TypeScript ga vaʼda. Nest bu metodni har bir soʻrov uchun chaqiradi.</li>
+   <li><code>context: ExecutionContext</code>: joriy chaqiruv haqida maʼlumot: bu qanday soʻrov, uni qaysi klass va metod bajaradi, va soʻrov obyektiga kirish.</li>
+   <li><code>next: CallHandler</code>: "yoʻlning qolgan qismi". <code>next.handle()</code> chaqirilmaguncha interceptor dan keyingi hech narsa ishlamaydi.</li>
+   <li><code>console.log('Before...')</code>: <code>next.handle()</code> dan yuqoridagi kod pipe va resolverdan <strong>oldin</strong> ishlaydi.</li>
+   <li><code>const now = Date.now()</code>: boshlanish vaqti, millisekundlarda.</li>
+   <li><code>next.handle()</code> handlerni ishga tushiradi va <code>Observable</code> qaytaradi, yaʼni natija tayyor boʻlganda uni chiqaradigan oqim.</li>
+   <li><code>.pipe(tap(() =&gt; console.log(`After... ${Date.now() - now}ms`)))</code>: <code>pipe</code> oqimga operatorlar ulaydi. <code>tap</code> qiymat oʻtganda qoʻshimcha ish bajaradi va qiymatni <strong>oʻzgartirmaydi</strong>. Ayirma davomiylikni beradi.</li>
+   <li><code>app.useGlobalInterceptors(new LoggingInterceptor())</code>: uni ilovadagi barcha handlerlarga qoʻllaydi, xuddi <code>useGlobalPipes</code> kabi.</li>
+  </ol>
+  <div class="key">Xulosa: interceptor bu sendvich. <code>next.handle()</code> dan oldingi kod birinchi ishlaydi, handler bu ichidagi qism, <code>pipe(tap(…))</code> esa keyin ishlaydi.</div>
+  <div class="terms"><a href="#g-interceptor">Interceptor</a><a href="#g-injectable">@Injectable va DI</a><a href="#g-implements">implements</a><a href="#g-context">ExecutionContext</a><a href="#g-callhandler">CallHandler / next.handle()</a><a href="#g-observable">Observable</a><a href="#g-rxpipe">RxJS pipe()</a><a href="#g-tap">tap</a><a href="#g-datenow">Date.now()</a><a href="#g-template">Template literal</a><a href="#g-lifecycle">Soʻrovning hayot sikli</a></div>
+ </div>
+</section>
+
+<!-- ============ COMMIT 4 ============ -->
+<section class="band c" id="commit-4">
+ <div class="wrap">
+  <div class="chead"><span class="h">ec36077</span><h2>4-commit: REST va GraphQL uchun haqiqiy loglar</h2><span class="meta">feat: develop logging via global interceptors · 11:37</span></div>
+  <div class="two">
+   <div class="ps"><h3>Oldin</h3><p>Birinchi variant faqat "Before…" va "After… Nms" ni chiqarardi; <em>qaysi</em> soʻrov ekani va nima qaytgani haqida hech qanday maʼlumot yoʻq edi.</p></div>
+   <div class="ps after"><h3>Keyin</h3><p>Interceptor avval bu qanday soʻrov ekanini soʻraydi. REST uchun metod, URL va body ni log qiladi. GraphQL uchun operatsiya body sini log qiladi. Muvaffaqiyatli boʻlsa, javob va vaqtni log qiladi. U <code>REQUEST</code> va <code>RESPONSE</code> belgilari bilan Nest ning <code>Logger</code> idan foydalanadi va uzun matnni 75 belgigacha qisqartiradi.</p></div>
+  </div>
+  <div class="file"><div class="fh"><span>apps/nestar-api/src/libs/interceptor/Logging.interceptor.ts</span><button data-copy>Nusxalash</button></div><pre data-src="c4-int"></pre></div>
+
+  <h3>Qatorma-qator</h3>
+  <ol class="lines">
+   <li><code>@nestjs/common</code> dan <code>Logger</code> va <code>@nestjs/graphql</code> dan <code>GqlContextType, GqlExecutionContext</code> yangi importlar.</li>
+   <li><code>private readonly logger: Logger = new Logger()</code>: interceptor uchun bitta logger. <code>private</code> uni faqat shu klass ishlatishini, <code>readonly</code> esa u hech qachon qayta tayinlanmasligini bildiradi.</li>
+   <li><code>const recordTime = Date.now()</code>: boshlanish vaqti, hamma narsadan oldin olinadi.</li>
+   <li><code>context.getType&lt;GqlContextType&gt;()</code>: <code>'http'</code>, <code>'graphql'</code>, <code>'rpc'</code> yoki <code>'ws'</code> qaytaradi. <code>&lt;GqlContextType&gt;</code> generigi ruxsat etilgan qiymatlarga <code>'graphql'</code> ni qoʻshadi, shunda TypeScript solishtirishni qabul qiladi.</li>
+   <li><strong>REST tarmogʻi.</strong> <code>context.switchToHttp().getRequest()</code> Express <code>req</code> ini qaytaradi. U <code>req.method</code> (GET, POST…), <code>req.originalUrl</code> (yoʻl va query string) va body ni <code>'REQUEST'</code> belgisi bilan log qiladi.</li>
+   <li><strong>GraphQL tarmogʻi.</strong> GraphQL da barcha operatsiyalar uchun bitta URL bor (<code>POST /graphql</code>), shuning uchun URL hech narsa aytmaydi. <code>GqlExecutionContext.create(context)</code> umumiy contextni GraphQL contextiga aylantiradi. <code>getContext().req.body</code> bu Postman yuborgan JSON: <code>{ query, variables, operationName }</code>.</li>
+   <li>(2)-izoh: xatolar bu yerda log <strong>qilinmaydi</strong>. <code>tap</code> faqat handler muvaffaqiyatli tugaganda ishlaydi. Tashlangan xato uni chetlab oʻtib, xatolarni qayta ishlashga ketadi (REST: exception filterlar, GraphQL: 2-commitdagi <code>formatError</code>).</li>
+   <li>(3)-izoh: <code>next.handle().pipe(tap((context) =&gt; { … }))</code> muvaffaqiyatda ishlaydi. Nomiga qaramay, bu yerdagi <code>context</code> parametri <code>ExecutionContext</code> emas, balki <strong>handler qaytargan qiymat</strong> (masalan <code>Member</code> hujjati). U shu qiymatni va <code>responseTime</code> ni <code>'RESPONSE'</code> belgisi bilan log qiladi. <code>\n\n</code> soʻrovlar orasiga boʻsh qator qoʻshadi.</li>
+   <li>Oxirdagi <code>return next.handle()</code>: boshqa turlar (websocket, mikroservis) uchun soʻrovni log qilmasdan oʻtkazib yuboradi. Bu qator boʻlmasa, ular uchun yoʻl buzilardi.</li>
+   <li><code>private stringify(...)</code>: <code>JSON.stringify(value)</code> obyektni matnga aylantiradi, <code>.slice(0, 75)</code> esa birinchi 75 belgini qoldiradi, shunda bitta soʻrov bitta oʻqiladigan qator boʻladi. Parametr turi <code>ExecutionContext</code> deb yozilgan, lekin aslida istalgan qiymatni oladi; <code>unknown</code> yoki <code>any</code> toʻgʻriroq boʻlardi.</li>
+  </ol>
+  <h3>Konsolda qanday koʻrinadi</h3>
+  <div class="file"><div class="fh"><span>terminal (misol)</span><button data-copy>Nusxalash</button></div><pre data-src="c4-out"></pre></div>
+  <div class="key">Xulosa: bitta interceptor barcha soʻrov va javoblarni koʻradi, REST yoki GraphQL ekanini biladi va har birining vaqtini oʻlchaydi. Hech bir resolverga <code>console.log</code> kerak emas.</div>
+  <div class="terms"><a href="#g-logger">Logger</a><a href="#g-gettype">getType()</a><a href="#g-generic">Generiklar &lt;T&gt;</a><a href="#g-switchtohttp">switchToHttp()</a><a href="#g-gqlctx">GqlExecutionContext</a><a href="#g-graphql">GraphQL</a><a href="#g-rest">REST</a><a href="#g-stringify">JSON.stringify</a><a href="#g-slice">slice()</a><a href="#g-private">private readonly</a><a href="#g-tap">tap</a></div>
+ </div>
+</section>
+
+<!-- ============ IMPROVE ============ -->
+<section class="band c" id="improve">
+ <div class="wrap">
+  <h2>Keyingi qadamda nimani yaxshilash kerak</h2>
+  <p>Bular kodda qolgan haqiqiy kamchiliklar. Talabalar uchun yaxshi mashq boʻladi.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Qayerda</th><th>Muammo</th><th>Nega muhim</th><th>Tavsiya etilgan yechim</th></tr></thead>
+   <tbody>
+    <tr><td><code>formatError</code></td><td>Validatsiya tafsilotlari yoʻqoladi. "al" nicki faqat "Bad Request Exception" qaytaradi.</td><td>Talaba qaysi maydon xato ekanini bilolmaydi. Batafsil roʻyxat <code>extensions.originalError.message</code> da, formatter esa uni tashlab yuboradi.</td><td>Avval <code>error.extensions.originalError.message</code> ni oʻqing, massiv boʻlsa birlashtiring.</td></tr>
+    <tr><td><code>member.service.ts</code> login</td><td><code>catch (err) { throw new BadRequestException(err) }</code> bitta exception ni boshqasining ichiga oʻraydi.</td><td>Nest uni endi HTTP exception deb tanimaydi, shuning uchun parol notoʻgʻri boʻlsa mijoz <code>INTERNAL_SERVER_ERROR</code> oladi.</td><td>Resolverda qilinganidek, login dagi <code>try/catch</code> ni oʻchiring.</td></tr>
+    <tr><td>login status kodlari</td><td>"Parol notoʻgʻri" va "bunday aʼzo yoʻq" <code>InternalServerErrorException</code> (500) sifatida tashlanadi.</td><td>500 "server buzildi" degani. Bular esa mijozning xatosi.</td><td><code>BadRequestException</code> yoki <code>UnauthorizedException</code> dan foydalaning.</td></tr>
+    <tr><td>signup catch</td><td>Yaratishdagi har qanday xato "nick yoki telefon band" deydi.</td><td>Baza bilan aloqa uzilsa ham xuddi shu notoʻgʻri xabar chiqadi.</td><td><code>err.code === 11000</code> ni tekshiring, aks holda <code>Message.CREATE_FAILED</code> ni ishlating.</td></tr>
+    <tr><td>Interceptor</td><td>Soʻrov logi <code>variables</code> ni chiqaradi, unda <code>memberPassword</code> boʻlishi mumkin.</td><td>Parollar hech qachon logga tushmasligi kerak.</td><td>Body nusxasini oling, maxfiy maydonlarni <code>"***"</code> bilan almashtiring, keyin log qiling.</td></tr>
+    <tr><td>Interceptor nomlari</td><td><code>tap((context) =&gt; …)</code> va <code>stringify(context: ExecutionContext)</code> javob maʼlumotini oladi.</td><td>Nom haqiqiy turni yashiradi va oʻquvchini chalgʻitadi.</td><td><code>tap((data) =&gt; …)</code> va <code>stringify(value: unknown)</code> deb qayta nomlang.</td></tr>
+    <tr><td>Interceptor</td><td>Ikkala <code>tap</code> bloki bir xil.</td><td>Takrorlangan kod vaqt oʻtishi bilan bir-biridan farqlanib ketadi.</td><td>Har bir tarmoqda soʻrovni log qiling, keyin bitta umumiy <code>return next.handle().pipe(tap(…))</code> yozing.</td></tr>
+    <tr><td>Parol</td><td>Parollar oddiy matn sifatida saqlanadi va solishtiriladi (kodda TODO bor).</td><td>Baza oshkor boʻlsa, barcha parollar oshkor boʻladi.</td><td>Signup da <code>bcrypt</code> bilan hash qiling, login da <code>bcrypt.compare</code> dan foydalaning.</td></tr>
+    <tr><td>ValidationPipe</td><td>Notanish maydonlar olib tashlanmaydi.</td><td>Ortiqcha maydonlar bazaga yetib borishi mumkin.</td><td><code>new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true })</code>.</td></tr>
+    <tr><td>Postman</td><td>Boʻsh <code>New Request.request.yaml</code></td><td>Ortiqcha fayl</td><td>Faylni oʻchiring.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="band c" id="questions">
+ <div class="wrap qs">
+  <h2>Dars uchun savollar</h2>
+  <p>Har bir commitdan keyin soʻrang. Javobni koʻrish uchun savolni oching.</p>
+  <details><summary>1. Soʻrovdagi nick notoʻgʻri. LoggingInterceptor uni log qiladimi?</summary><div><p><strong>REQUEST</strong> qatorini log qiladi, chunki interceptorlar pipe lardan oldin ishlaydi. RESPONSE qatori chiqmaydi, chunki pipe xato tashlaydi va <code>tap</code> faqat muvaffaqiyatda ishlaydi.</p></div></details>
+  <details><summary>2. Nega resolverdan try/catch ni olib tashlash xato xabarlarini yomonlashtirmadi, balki yaxshiladi?</summary><div><p>Eski catch har qanday exception ni yangi 500 xatosi bilan almashtirardi. Usiz servisning oʻz <code>BadRequestException</code> i (400, aniq xabar bilan) Apollo ga oʻzgarmasdan yetib boradi.</p></div></details>
+  <details><summary>3. <code>@UsePipes(ValidationPipe)</code> va <code>app.useGlobalPipes(new ValidationPipe())</code> ning farqi nima?</summary><div><p>Dekorator bitta metod yoki klassga taʼsir qiladi. Global chaqiruv ilovadagi barcha handlerlarga taʼsir qiladi. Globalni yangi resolverda unutib boʻlmaydi.</p></div></details>
+  <details><summary>4. try ichida await siz <code>return this.service.login(input)</code> yozilsa nima buziladi?</summary><div><p>Funksiya kutilayotgan Promise ni qaytaradi va <code>try</code> blokidan darhol chiqadi. Keyinroq Promise xato bilan tugaganda <code>catch</code> allaqachon tugagan boʻladi, shuning uchun xato u yerda ushlanmaydi.</p></div></details>
+  <details><summary>5. <code>a?.b?.c || d?.e || f</code> da <code>a</code> undefined boʻlsa nima boʻladi?</summary><div><p><code>a?.b</code> xato tashlamasdan <code>undefined</code> boʻladi, shuning uchun birinchi qism toʻliq <code>undefined</code>. Keyin <code>||</code> <code>d?.e</code> ni, soʻng <code>f</code> ni sinaydi.</p></div></details>
+  <details><summary>6. Nega GraphQL tarmogʻiga <code>GqlExecutionContext</code> kerak, REST esa <code>switchToHttp()</code> ishlatadi?</summary><div><p>Nest resolver argumentlarini boshqa tartibda beradi (root, args, context, info). <code>GqlExecutionContext</code> shu tuzilishni biladi va ichida <code>req</code> boʻlgan GraphQL contextini beradi. <code>switchToHttp()</code> esa Express tuzilishini (req, res, next) biladi.</p></div></details>
+  <details><summary>7. Nega GraphQL xato boʻlsa ham koʻpincha HTTP 200 qaytaradi?</summary><div><p>Bitta GraphQL soʻrovi bir nechta maydonni soʻrashi mumkin; baʼzilari muvaffaqiyatli, baʼzilari xato boʻlishi mumkin. HTTP soʻrovning oʻzi ishladi, shuning uchun xatolar body ichida <code>errors[]</code> da beriladi, turini esa <code>extensions.code</code> bildiradi.</p></div></details>
+  <details><summary>8. <code>tap</code> mijoz oladigan javobni oʻzgartiradimi?</summary><div><p>Yoʻq. <code>tap</code> qiymatni faqat kuzatadi. Javobni oʻzgartirish uchun <code>map</code> ishlatiladi.</p></div></details>
+ </div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="band" id="glossary">
+ <div class="wrap">
+  <div class="gl-top"><h2 style="margin:0">Lugʻat</h2><input type="search" id="q" placeholder="Atama qidiring, masalan pipe" aria-label="Lugʻatdan qidirish"></div>
+  <p class="small" id="gl-count"></p>
+  <dl class="gl" id="gl"></dl>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Branch <code>develop</code> · commitlar 4bd260d, 3b52c68, 7389b98, ec36077 · NestJS 10, @nestjs/graphql 12, Apollo Server 4, Mongoose 8, class-validator 0.14.</div></footer>
+
+<!-- ============ CODE SOURCES (lines: "+" added, "-" removed, "~" note) ============ -->
+<script type="text/plain" id="c1-main">
+ import { NestFactory } from '@nestjs/core';
+ import { AppModule } from './app.module';
++import { ValidationPipe } from '@nestjs/common';
+
+ async function bootstrap() {
+   const app = await NestFactory.create(AppModule);
++  app.useGlobalPipes(new ValidationPipe());
+   await app.listen(process.env.PORT_API ?? 3000);
+   console.log(`Application is running on: ${await app.getUrl()}`);
+ }
+</script>
+<script type="text/plain" id="c1-res">
+-import { InternalServerErrorException, UsePipes, ValidationPipe } from '@nestjs/common';
++import { InternalServerErrorException } from '@nestjs/common';
+~...
+   @Mutation(() => Member)
+-  @UsePipes(ValidationPipe)
+   public async signup(@Args('input') input: MemberInput): Promise<Member> {
+~...
+   public async login(@Args('input') input: LoginInput): Promise<Member> {
+     try {
+-      return this.memberService.login(input);
++      return await this.memberService.login(input);
+     } catch (err) {
+       throw new InternalServerErrorException(err);
+     }
+</script>
+<script type="text/plain" id="c1-dto">
+ @InputType()
+ export class LoginInput {
+   @IsNotEmpty()
+   @Length(3, 12)
+   @Field(() => String)
+   memberNick: string;
+
+   @IsNotEmpty()
+   @Length(5, 12)
+   @Field(() => String)
+   memberPassword: string;
+ }
+</script>
+<script type="text/plain" id="c2-app">
++import { T } from './libs/types/common';
+~...
+   GraphQLModule.forRoot({
+     driver: ApolloDriver,
+     playground: true,
+     uploads: false,
+     autoSchemaFile: true,
++    formatError: (error: T) => {
++      const graphQLFormattedError = {
++        message:
++          error?.extensions?.exception?.response?.message ||
++          error?.extensions?.response?.message ||
++          error?.message,
++        extensions: {
++          code: error?.extensions?.code,
++        },
++      };
++      return graphQLFormattedError;
++    },
+   }),
+</script>
+<script type="text/plain" id="c2-res">
+-import { InternalServerErrorException } from '@nestjs/common';
+~...
+   public async signup(@Args('input') input: MemberInput): Promise<Member> {
+-    try {
+-      console.log('input: ', input);
+-      console.log('Mutation:Signup');
+-      return await this.memberService.signup(input);
+-    } catch (err) {
+-      console.log('err: signup: ', err);
+-      throw new InternalServerErrorException(err);
+-    }
++    console.log('input: ', input);
++    console.log('Mutation:Signup');
++    return await this.memberService.signup(input);
+   }
+~(login gets the same change)
+</script>
+<script type="text/plain" id="c2-svc">
+   public async signup(input: MemberInput): Promise<Member> {
+     try {
+       const result = await this.memberModel.create(input);
+       return result;
+     } catch (err) {
+-      console.log('err: Service.model: ', err);
+-      throw new BadRequestException(err);
++      console.log('err: Service.model: ', err instanceof Error ? err.message : err);
++      throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+     }
+   }
+</script>
+<script type="text/plain" id="c2-enum">
+   BAD_REQUEST = 'Invalid request. Please check your input and try again.',
+-
+-  NO_MEMBER_NICK = 'Member nickname is required.',
++  USED_MEMBER_NICK_OR_PHONE = 'The member nick or phone number is already in use. Please choose a different one.',
++  NO_MEMBER_NICK = 'No member with that member nick.',
+   BLOCKED_MEMBER = 'Your account has been blocked. Please contact support.',
+</script>
+<script type="text/plain" id="c3-int">
++import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
++import { Observable } from 'rxjs';
++import { tap } from 'rxjs/operators';
++
++@Injectable()
++export class LoggingInterceptor implements NestInterceptor {
++  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
++    console.log('Before...');
++
++    const now = Date.now();
++    return next.handle().pipe(tap(() => console.log(`After... ${Date.now() - now}ms`)));
++  }
++}
+</script>
+<script type="text/plain" id="c3-main">
+ import { ValidationPipe } from '@nestjs/common';
++import { LoggingInterceptor } from './libs/interceptor/Logging.interceptor';
+~...
+   app.useGlobalPipes(new ValidationPipe());
++  app.useGlobalInterceptors(new LoggingInterceptor());
+</script>
+<script type="text/plain" id="c3-rm">
+~member.resolver.ts
+-    console.log('input: ', input);
+     console.log('Mutation:Signup');
+~member.service.ts (login)
+-    console.log(response);
+     const isMatch = memberPassword === response.memberPassword;
+</script>
+<script type="text/plain" id="c4-int">
+-import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
++import { Injectable, NestInterceptor, ExecutionContext, CallHandler, Logger } from '@nestjs/common';
++import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
+ import { Observable } from 'rxjs';
+ import { tap } from 'rxjs/operators';
+
+ @Injectable()
+ export class LoggingInterceptor implements NestInterceptor {
++  private readonly logger: Logger = new Logger();
+   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+-    console.log('Before...');
+-    const now = Date.now();
+-    return next.handle().pipe(tap(() => console.log(`After... ${Date.now() - now}ms`)));
++    const recordTime = Date.now();
++
++    const requestType = context.getType<GqlContextType>();
++    if (requestType === 'http') {
++      /* (1) Print Request */
++      const request = context.switchToHttp().getRequest();
++      this.logger.log(`REST-API ${request.method} ${request.originalUrl}  ${this.stringify(request.body)}`, 'REQUEST');
++      /* (2) Errors handling via global filter */
++      /* (3) No Errors, giving Response below */
++      return next.handle().pipe(
++        tap((context) => {
++          const responseTime = Date.now() - recordTime;
++          this.logger.log(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
++        }),
++      );
++    } else if (requestType === 'graphql') {
++      /* (1) Print Request */
++      const gqlContext = GqlExecutionContext.create(context);
++      this.logger.log(`GraphQL-API ${this.stringify(gqlContext.getContext().req.body)} `, 'REQUEST');
++      /* (2) Errors handling via GraphQL */
++      /* (3) No Errors, giving Response below */
++      return next.handle().pipe(
++        tap((context) => {
++          const responseTime = Date.now() - recordTime;
++          this.logger.log(`${this.stringify(context)} - ${responseTime}ms \n\n`, 'RESPONSE');
++        }),
++      );
++    }
++    return next.handle();
++  }
++  private stringify(context: ExecutionContext): string {
++    return JSON.stringify(context).slice(0, 75);
+   }
+ }
+</script>
+<script type="text/plain" id="c4-out">
+ [Nest] 48211  - 12/08/2026, 10:02:14 AM     LOG [REQUEST] GraphQL-API {"query":"mutation Signup($input: MemberInput!) {\n    signup(input: $inp
+ Mutation:Signup
+ [Nest] 48211  - 12/08/2026, 10:02:14 AM     LOG [RESPONSE] {"memberType":"USER","memberStatus":"ACTIVE","memberAuthType":"PHONE","memb - 41ms
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* ---- kod bloklari ---- */
+for(const pre of document.querySelectorAll('pre[data-src]')){
+  const src=document.getElementById(pre.dataset.src);
+  if(!src)continue;
+  const lines=src.textContent.replace(/^\n/,'').replace(/\n\s*$/,'').split('\n');
+  pre.innerHTML=lines.map(l=>{
+    const k=l[0],t=l.slice(1);
+    const cls=k==='+'?'a':k==='-'?'d':k==='~'?'x':'n';
+    return `<span class="${cls}">${esc(cls==='x'?'  '+t:t)||' '}</span>`;
+  }).join('');
+}
+for(const b of document.querySelectorAll('[data-copy]')){
+  b.addEventListener('click',async()=>{
+    const pre=b.closest('.file').querySelector('pre');
+    const txt=[...pre.querySelectorAll('span')].filter(s=>!s.classList.contains('d')&&!s.classList.contains('x')).map(s=>s.textContent).join('\n');
+    try{await navigator.clipboard.writeText(txt);b.textContent='Nusxalandi';}catch(e){b.textContent='Ruxsat yoʻq';}
+    setTimeout(()=>{b.textContent='Nusxalash'},1500);
+  });
+}
+
+/* ---- yoʻl ---- */
+const ST=[
+ {id:'client',n:'1',name:'Postman yuboradi',sub:'POST /graphql, query + variables bilan',zone:'Mijoz',c:[1]},
+ {id:'in',n:'2',name:'Interceptor, oldin',sub:'LoggingInterceptor REQUEST ni log qiladi',zone:'Kodingizdan oldin',c:[3,4]},
+ {id:'pipe',n:'3',name:'ValidationPipe',sub:'DTO qoidalarini tekshiradi',zone:'Kodingizdan oldin',c:[1]},
+ {id:'res',n:'4',name:'Resolver',sub:'MemberResolver.signup / login',zone:'Sizning kodingiz',c:[1,2]},
+ {id:'svc',n:'5',name:'Servis + MongoDB',sub:'MemberService, memberModel',zone:'Sizning kodingiz',c:[2]},
+ {id:'out',n:'6',name:'Interceptor, keyin',sub:'tap RESPONSE + ms ni log qiladi (faqat muvaffaqiyatda)',zone:'Keyin',c:[3,4]},
+ {id:'fmt',n:'7',name:'formatError',sub:'xatolarni tozalaydi (faqat xatoda)',zone:'Keyin',c:[2]},
+ {id:'back',n:'8',name:'Postman oladi',sub:'data yoki errors[]',zone:'Mijoz',c:[]}
+];
+const track=$('#track');
+track.innerHTML=ST.map(s=>`<li class="st" id="st-${s.id}"><span class="dot">${s.n}</span><span class="txt"><span class="zone">${esc(s.zone)}</span><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></span></li>`).join('');
+
+const SC={
+ ok:{path:['client','in','pipe','res','svc','out','back'],fail:null,
+  log:`[Nest] LOG [REQUEST] GraphQL-API {"query":"mutation Signup($input: MemberInput!) {\\n    signup(input: $inp
+Mutation:Signup
+[Nest] LOG [RESPONSE] {"memberType":"USER","memberStatus":"ACTIVE","memberAuthType":"PHONE","memb - 41ms`,
+  res:`{
+  "data": {
+    "signup": {
+      "_id": "6755a1c2e4b0f3a9d1c2b7e1",
+      "memberNick": "alex",
+      "memberPhone": "01012345678",
+      "memberType": "USER",
+      "memberStatus": "ACTIVE",
+      ...
+    }
+  }
+}`,
+  note:'Muvaffaqiyatli yoʻl. <b>formatError</b> dan boshqa barcha bekatlar ishlaydi, chunki xato yoʻq. Ikkala log qatori chiqadi, RESPONSE qatori esa butun yoʻl qancha vaqt olganini koʻrsatadi.'},
+ short:{path:['client','in','pipe'],fail:'pipe',after:['fmt','back'],
+  log:`[Nest] LOG [REQUEST] GraphQL-API {"query":"mutation Signup($input: MemberInput!) {\\n    signup(input: $inp`,
+  res:`{
+  "errors": [
+    {
+      "message": "Bad Request Exception",
+      "extensions": { "code": "BAD_REQUEST" }
+    }
+  ],
+  "data": null
+}`,
+  note:'<code>@Length(3, 12)</code> <b>ValidationPipe</b> da oʻtmaydi, shuning uchun resolver va baza umuman ishlamaydi, "Mutation:Signup" ham chiqmaydi. Interceptor REQUEST ni log qildi, chunki u pipe lardan oldin ishlaydi, lekin RESPONSE qatori yoʻq. Batafsil sabab ("memberNick must be longer than or equal to 3 characters") <code>extensions.originalError</code> da turadi, <code>formatError</code> esa uni tashlab yuboradi. "Keyingi qadamda nimani yaxshilash kerak" boʻlimiga qarang.'},
+ dup:{path:['client','in','pipe','res','svc'],fail:'svc',after:['fmt','back'],
+  log:`[Nest] LOG [REQUEST] GraphQL-API {"query":"mutation Signup($input: MemberInput!) {\\n    signup(input: $inp
+Mutation:Signup
+err: Service.model:  E11000 duplicate key error collection: ... index: memberNick_1 dup key: { memberNick: "alex" }`,
+  res:`{
+  "errors": [
+    {
+      "message": "The member nick or phone number is already in use. Please choose a different one.",
+      "extensions": { "code": "BAD_REQUEST" }
+    }
+  ],
+  "data": null
+}`,
+  note:'Maʼlumot toʻgʻri, shuning uchun soʻrov <b>servisga</b> yetib boradi. MongoDB takroriy nickni rad etadi. Servis Mongo ning qisqa xabarini log qiladi (2-commit) va <code>BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE)</code> tashlaydi. Nest 400 ni <code>BAD_REQUEST</code> ga aylantiradi, <code>formatError</code> esa faqat tushunarli xabarni yuboradi.'},
+ pw:{path:['client','in','pipe','res','svc'],fail:'svc',after:['fmt','back'],
+  log:`[Nest] LOG [REQUEST] GraphQL-API {"query":"mutation Login($input: LoginInput!) {\\n    login(input: $input)
+Mutation:login
+err: Service.model:  InternalServerErrorException: Incorrect password. Please try again.`,
+  res:`{
+  "errors": [
+    {
+      "message": "Incorrect password. Please try again.",
+      "extensions": { "code": "INTERNAL_SERVER_ERROR" }
+    }
+  ],
+  "data": null
+}`,
+  note:'Xabar toʻgʻri, lekin kod notoʻgʻri. login <code>InternalServerErrorException</code> tashlaydi, keyin uning oʻz <code>catch</code> i uni <code>new BadRequestException(err)</code> ga oʻraydi. Oʻralgan obyekt Nest uchun endi HTTP exception ga oʻxshamaydi, shuning uchun Apollo uni <code>INTERNAL_SERVER_ERROR</code> deb belgilaydi. Talabalar tuzatishi uchun yaxshi xato.'}
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer=null;
+function clearRoute(){
+  clearTimeout(timer);
+  for(const li of track.children)li.className='st';
+}
+function setPressed(attr,val){
+  for(const b of document.querySelectorAll(`button[${attr}]`))b.setAttribute('aria-pressed',String(b.getAttribute(attr)===val));
+}
+function run(key){
+  const sc=SC[key];if(!sc)return;
+  clearRoute();setPressed('data-s',key);setPressed('data-c','');
+  $('#o-log').textContent='';$('#o-res').textContent='';
+  const seq=[...sc.path,...(sc.after||[])];
+  const used=new Set(seq);
+  const finish=()=>{
+    for(const s of ST){const el=$('#st-'+s.id);if(!used.has(s.id))el.classList.add('skip');else if(s.id===sc.fail)el.classList.add('fail');else el.classList.add('pass');}
+    $('#o-log').textContent=sc.log;$('#o-res').textContent=sc.res;
+  };
+  $('#o-note').innerHTML=sc.note;
+  if(reduce){finish();return;}
+  let i=0;
+  const step=()=>{
+    if(i>0){const prev=$('#st-'+seq[i-1]);prev.classList.remove('on');prev.classList.add(seq[i-1]===sc.fail?'fail':'pass');}
+    if(i>=seq.length){finish();return;}
+    $('#st-'+seq[i]).classList.add('on');i++;
+    timer=setTimeout(step,380);
+  };
+  step();
+}
+function showCommit(n){
+  clearRoute();setPressed('data-c',n);setPressed('data-s','');
+  const notes={
+   '1':'4bd260d commiti <b>ValidationPipe</b> ni (endi main.ts da global) va <b>Resolver</b> ni (@UsePipes olib tashlandi, return await qoʻshildi) oʻzgartiradi.',
+   '2':'3b52c68 commiti <b>formatError</b> ni (yangi), <b>Resolver</b> ni (try/catch olib tashlandi) va <b>Servis</b> ni (aniq BadRequestException xabari) oʻzgartiradi.',
+   '3':'7389b98 commiti oldin va keyin ishlaydigan <b>Interceptor</b> ni qoʻshadi: "Before…" va "After… Nms".',
+   '4':'ec36077 commiti <b>Interceptor</b> ni yangilaydi: REST va GraphQL uchun vaqt bilan REQUEST va RESPONSE loglari.'
+  };
+  for(const s of ST){const el=$('#st-'+s.id);el.classList.add(s.c.includes(+n)&&s.id!=='client'?'tag':'skip');}
+  $('#o-note').innerHTML=notes[n];
+}
+for(const b of document.querySelectorAll('button[data-s]'))b.addEventListener('click',()=>run(b.dataset.s));
+for(const b of document.querySelectorAll('button[data-c]'))b.addEventListener('click',()=>showCommit(b.dataset.c));
+/* boshlanishda tugallangan muvaffaqiyatli yoʻl koʻrsatiladi */
+{const sc=SC.ok;setPressed('data-s','ok');const used=new Set(sc.path);for(const s of ST)$('#st-'+s.id).classList.add(used.has(s.id)?'pass':'skip');$('#o-log').textContent=sc.log;$('#o-res').textContent=sc.res;$('#o-note').innerHTML=sc.note;}
+
+/* ---- lugʻat ---- */
+const G=[
+ ['nestjs','NestJS','framework','<p>TypeScript da server ilovalar yaratish uchun Node.js frameworki. U kodni <strong>modullar</strong>, <strong>controller/resolver</strong> lar (soʻrovni qabul qiladi) va <strong>provider/servis</strong> lar (biznes mantiq) ga ajratadi va ularni dependency injection orqali bogʻlaydi. Ichida HTTP uchun Express (yoki Fastify) ishlatadi.</p>'],
+ ['module','Modul (@Module)','framework','<p><code>@Module({...})</code> bilan belgilangan, bogʻliq qismlarni guruhlaydigan klass. <code>imports</code> boshqa modullarni olib keladi (bu yerda <code>ConfigModule</code>, <code>GraphQLModule</code>, <code>ComponentsModule</code>, <code>DatabaseModule</code>), <code>providers</code> servislarni sanaydi, <code>exports</code> ularni boshqalarga ulashadi. <code>AppModule</code> Nest ishga tushadigan asosiy modul.</p>'],
+ ['decorator','Dekorator','TypeScript','<p>Klass, metod, xususiyat yoki parametr ustiga <code>@Nomi(...)</code> koʻrinishida yoziladigan funksiya. U ichidagi kodni oʻzgartirmasdan unga metadata yoki xatti-harakat qoʻshadi. Nest bu metadatani ishga tushishda oʻqiydi: <code>@Mutation()</code> "bu metod GraphQL mutation" deydi, <code>@IsNotEmpty()</code> esa "bu xususiyat boʻsh boʻlmasligi kerak" deydi.</p>'],
+ ['injectable','@Injectable va dependency injection (DI)','framework','<p><code>@Injectable()</code> Nest ga bu klassni yaratib, boshqalarga berish mumkinligini aytadi. DI da <code>new MemberService()</code> deb yozmaysiz; uni konstruktorda soʻraysiz, <code>constructor(private readonly memberService: MemberService)</code>, va Nest bitta umumiy nusxani beradi. Bu kodni test qilish va almashtirishni osonlashtiradi.</p>'],
+ ['bootstrap','main.ts va bootstrap()','framework','<p>Kirish fayli. <code>NestFactory.create(AppModule)</code> ilovani asosiy moduldan quradi. <code>app.listen(port)</code> dan oldin <strong>hamma narsaga</strong> taʼsir qiladigan narsalar roʻyxatdan oʻtkaziladi: <code>useGlobalPipes</code>, <code>useGlobalInterceptors</code>, <code>useGlobalFilters</code>, <code>useGlobalGuards</code>. <code>process.env.PORT_API ?? 3000</code> env qiymatini oladi, u boʻlmasa 3000 ni.</p>'],
+ ['lifecycle','Soʻrovning hayot sikli','framework','<p>Nest har bir soʻrov uchun ishlatadigan qatʼiy tartib: <strong>Middleware → Guard → Interceptor (oldin) → Pipe → Handler → Interceptor (keyin) → Exception filter / formatError</strong>. Tartibni bilish xatti-harakatni tushuntiradi, masalan nega interceptor keyinroq pipe rad etadigan soʻrovni ham log qiladi.</p>'],
+ ['graphql','GraphQL','API','<p>API lar uchun soʻrov tili. Mijoz <strong>bitta URL ga bitta POST</strong> (<code>/graphql</code>) yuboradi va aynan qaysi maydonlar kerakligini yozadi. <strong>Query</strong> lar oʻqiydi, <strong>mutation</strong> lar maʼlumotni oʻzgartiradi. Javob muvaffaqiyatda <code>{ data }</code>, xatoda <code>{ errors, data }</code> boʻladi.</p><pre>mutation Signup($input: MemberInput!) {\n  signup(input: $input) { _id memberNick }\n}</pre>'],
+ ['rest','REST','API','<p>Klassik API uslubi: koʻp URL lar, har biri resurs (<code>/members/42</code>), amallar uchun HTTP metodlar (GET oʻqish, POST yaratish, PATCH yangilash, DELETE oʻchirish). Xatolar HTTP status kodlari (400, 401, 404, 500). Interceptor ning <code>http</code> tarmogʻi REST chaqiruvlarini qayta ishlaydi.</p>'],
+ ['apollo','Apollo Server','API','<p>Nest ning <code>ApolloDriver</code> i ishga tushiradigan GraphQL server kutubxonasi. U query ni tahlil qiladi, resolverlaringizni chaqiradi, natija va xatolarni yigʻadi va JSON javobni quradi. <code>playground: true</code> brauzer IDE sini yoqadi. <code>autoSchemaFile: true</code> sxemani TypeScript klasslaringizdan yaratadi (code-first).</p>'],
+ ['resolver','Resolver','framework','<p>Controllerning GraphQL dagi koʻrinishi. <code>@Resolver()</code> bilan belgilangan klass, uning metodlari <code>@Query()</code> yoki <code>@Mutation()</code> bilan belgilanadi. Argumentlarni <code>@Args(\'input\')</code> orqali oladi, servisni chaqiradi va maʼlumot qaytaradi. U yupqa boʻlishi kerak: baza kodi yoʻq, 2-commitdan keyin esa try/catch ham yoʻq.</p>'],
+ ['service','Servis','framework','<p>Biznes mantiqni saqlaydigan va inject qilingan Mongoose modeli (<code>@InjectModel(\'Member\')</code>) orqali baza bilan ishlaydigan <code>@Injectable</code> klass. U nima xato ekanini hal qiladi va <code>Message</code> enumidagi xabar bilan toʻgʻri exception tashlaydi.</p>'],
+ ['dto','DTO (Data Transfer Object)','pattern','<p>Chegaradan oʻtadigan maʼlumot shaklini tasvirlaydigan klass. <code>MemberInput</code> va <code>LoginInput</code> mijoz nima yuborishi mumkinligini tasvirlaydi. <code>@InputType()</code> va <code>@Field()</code> uni GraphQL input turiga aylantiradi, class-validator dekoratorlari esa qoidalarni qoʻshadi. <code>Member</code> (<code>@ObjectType</code> bilan) nima qaytarilishini tasvirlaydi. <code>memberPassword</code> da <code>@Field</code> yoʻq, shuning uchun u hech qachon qaytarilmaydi.</p>'],
+ ['classvalidator','class-validator','kutubxona','<p>Validatsiya dekoratorlari kutubxonasi: <code>@IsNotEmpty()</code>, <code>@Length(min, max)</code>, <code>@IsOptional()</code>, <code>@IsEmail()</code>, <code>@IsEnum()</code> va boshqalar. Oʻzi faqat qoidalarni saqlaydi. Kimdir <code>validate()</code> ni chaqirishi kerak, buni <code>ValidationPipe</code> qiladi.</p>'],
+ ['pipe','Pipe','framework','<p>Handlerdan <strong>darhol oldin</strong> ishlaydigan va har bir argumentni qabul qiladigan klass. U argumentni <strong>aylantirishi</strong> (masalan "5" ni 5 ga) yoki <strong>tekshirishi</strong> (notoʻgʻri boʻlsa xato tashlash) mumkin. Pipe xato tashlasa, handler umuman ishlamaydi. Nest da <code>ValidationPipe</code>, <code>ParseIntPipe</code> va <code>DefaultValuePipe</code> kabi tayyor pipe lar bor.</p>'],
+ ['validationpipe','ValidationPipe','framework','<p>Kiruvchi JSON ni DTO klassingizga aylantiradigan (class-transformer orqali) va uning class-validator qoidalarini tekshiradigan Nest ning tayyor pipe i. Xato boʻlsa, "memberNick must be longer than or equal to 3 characters" kabi xabarlar roʻyxati bilan <code>BadRequestException</code> tashlaydi. Foydali opsiyalar: <code>whitelist</code> (notanish maydonlarni olib tashlash), <code>forbidNonWhitelisted</code> (ularni rad etish) va <code>transform</code> (handlerga haqiqiy klass nusxasini berish).</p>'],
+ ['global','Global va lokal','framework','<p>Pipe, interceptor, guard va filterlarni uch darajada ulash mumkin: <strong>metod</strong> (bitta handler ustida <code>@UsePipes</code>), <strong>klass</strong> (resolver ustida) yoki <strong>global</strong> (main.ts da <code>app.useGlobalPipes</code>). Har bir soʻrovga kerak boʻlgan qoidalar uchun global eng yaxshisi, chunki yangi kod ularni avtomatik oladi.</p>'],
+ ['promise','Promise','JavaScript','<p>Keyinroq paydo boʻladigan qiymatni, masalan baza natijasini, ifodalaydigan obyekt. U avval <em>pending</em> (kutilmoqda), keyin <em>fulfilled</em> (qiymatga ega) yoki <em>rejected</em> (xatoga ega) boʻladi. TypeScript dagi <code>Promise&lt;Member&gt;</code> "Member beradigan promise" degani.</p>'],
+ ['await','async / await','JavaScript','<p><code>async</code> Promise qaytaradigan funksiyani belgilaydi. Uning ichida <code>await</code> Promise tugaguncha kutadi: qiymatni qaytaradi yoki xatoni <strong>tashlaydi</strong>, shuning uchun oddiy <code>try/catch</code> asinxron kod bilan ham ishlaydi.</p>'],
+ ['returnawait','return await','JavaScript','<p><code>try</code> ichida <code>return promise</code> darhol chiqib ketadi va keyingi rejection <code>catch</code> dan qochib ketadi. <code>return await promise</code> esa <code>try</code> ichida kutadi, shuning uchun <code>catch</code> uni ushlay oladi. Try blokidan tashqarida ikkalasi bir xil ishlaydi.</p>'],
+ ['exception','Exception va throw','JavaScript','<p><code>throw x</code> joriy funksiyani toʻxtatadi va <code>catch</code> ushlaguncha chaqiruvlar zanjiri boʻylab yuqoriga koʻtariladi. Hech kim ushlamasa, framework ushlaydi. Nest da ushlanmagan exception lar toʻgʻri xato javoblariga aylantiriladi.</p>'],
+ ['trycatch','try / catch','JavaScript','<p><code>try { … } catch (err) { … }</code> birinchi blokni bajaradi. Uning ichida biror narsa xato tashlasa, ikkinchi blok shu xato bilan ishlaydi. Undan faqat foydali ish <em>qila oladigan</em> joyda foydalaning, masalan Mongo xatosini tushunarli xabarga aylantirish (servis). Faqat umumiy xatoni qayta tashlash uchun ushlash (eski resolver) haqiqiy statusni yashiradi.</p>'],
+ ['httpexception','HttpException','framework','<p>HTTP statusga mos keladigan xatolar uchun Nest ning asosiy klassi. <code>new HttpException(response, status)</code> <code>status</code>, <code>response</code> (matn yoki obyekt) va <code>message</code> ni saqlaydi. Uning voris klasslari keng tarqalgan holatlarni nomlaydi: <code>BadRequestException</code> (400), <code>UnauthorizedException</code> (401), <code>ForbiddenException</code> (403), <code>NotFoundException</code> (404), <code>InternalServerErrorException</code> (500).</p>'],
+ ['400','BadRequestException (400)','framework','<p>"Mijoz notoʻgʻri narsa yubordi" degani. Notoʻgʻri maʼlumot, band nick yoki notoʻgʻri parol uchun ishlating. Matn berilsa, <code>new BadRequestException(\'matn\')</code>, xabar oʻrnatiladi. GraphQL da @nestjs/apollo uni <code>extensions.code: "BAD_REQUEST"</code> ga aylantiradi.</p>'],
+ ['500','InternalServerErrorException (500)','framework','<p>"Server buzildi" degani, masalan kod xatosi yoki baza bilan aloqa uzilishi. U kamdan-kam boʻlishi kerak. Uni foydalanuvchi xatolari (notoʻgʻri parol) uchun ishlatish mijozlarni va monitoringni chalgʻitadi. GraphQL da u <code>INTERNAL_SERVER_ERROR</code> boʻladi.</p>'],
+ ['formaterror','formatError','Apollo','<p><code>GraphQLModule.forRoot({...})</code> da beriladigan Apollo Server opsiyasi. Bu javob yuborilishidan oldin har bir xato uchun chaqiriladigan funksiya; u mijoz koʻradigan xato obyektini qaytaradi. Bu global exception filterning GraphQL dagi muqobili: ichki maʼlumotlarni yashirish va xabar formatini hamma joyda bir xil saqlash uchun bitta joy.</p>'],
+ ['extensions','extensions va code','GraphQL','<p>Har bir GraphQL xatosida qoʻshimcha maʼlumot uchun <code>extensions</code> obyekti boʻlishi mumkin. Odatga koʻra <code>extensions.code</code> barqaror, mashina oʻqiydigan matn (<code>BAD_REQUEST</code>, <code>UNAUTHENTICATED</code>, <code>FORBIDDEN</code>, <code>INTERNAL_SERVER_ERROR</code>); frontend uni <code>if</code> bilan tekshiradi. <code>message</code> esa odamlar uchun.</p>'],
+ ['optional','Optional chaining ?.','JavaScript','<p><code>a?.b</code> <code>a</code> <code>null</code> yoki <code>undefined</code> boʻlsa, xato tashlash oʻrniga <code>undefined</code> qaytaradi. <code>error?.extensions?.exception?.response?.message</code> qavatlari boʻlmasligi mumkin boʻlgan chuqur obyektlarga xavfsiz kiradi.</p>'],
+ ['or','|| bilan zaxira qiymat','JavaScript','<p><code>x || y</code> <code>x</code> truthy boʻlsa <code>x</code> ni, aks holda <code>y</code> ni qaytaradi. Zanjir boʻlsa, mavjud boʻlgan birinchi qiymatni tanlaydi. (<code>??</code> oʻxshash, lekin faqat <code>null</code>/<code>undefined</code> ni oʻtkazib yuboradi, <code>""</code> yoki <code>0</code> ni emas.)</p>'],
+ ['index','Index signature (T turi)','TypeScript','<p><code>interface T { [key: string]: any }</code> "istalgan matn kalitli, istalgan qiymatli obyekt" degani. U shu qiymat uchun tur tekshiruvini oʻchiradi; xatolar kabi shakli noaniq maʼlumot uchun qulay, lekin kam ishlating.</p>'],
+ ['unknown','unknown va instanceof','TypeScript','<p><code>catch (err)</code> da TypeScript <code>err</code> ga <code>unknown</code> turini beradi, chunki istalgan narsa tashlanishi mumkin. Ishlatishdan oldin uni toraytirish kerak: <code>err instanceof Error</code> u <code>Error</code> klassidan yaratilganini tekshiradi, va shundan keyingina <code>err.message</code> ga ruxsat beriladi.</p>'],
+ ['enum','Enum','TypeScript','<p>Nomlangan konstantalar toʻplami. <code>Message.WRONG_PASSWORD</code> hamma joyda ishlatiladigan bitta gapni saqlaydi. Uni bir marta oʻzgartirsangiz, hamma joy yangilanadi, xato yozilgan nom esa notoʻgʻri xabar oʻrniga kompilyatsiya xatosi beradi.</p>'],
+ ['e11000','E11000 duplicate key','MongoDB','<p>Yozuv <strong>unique index</strong> ni buzganda (masalan bir xil <code>memberNick</code> li ikki aʼzo) MongoDB beradigan 11000 kodli xato. Xom matn kolleksiya va index nomlarini oshkor qiladi, shuning uchun servis uni tushunarli xabar bilan almashtiradi.</p>'],
+ ['interceptor','Interceptor','framework','<p><code>NestInterceptor</code> ni amalga oshiradigan klass, uning <code>intercept()</code> metodi handlerni oʻraydi. U handlerdan oldin va keyin kod ishlatishi, vaqtni oʻlchashi, natijani oʻzgartirishi (<code>map</code>), timeout qoʻshishi yoki keshlashi mumkin. Odatiy foydalanishlar: logging, javobni shakllantirish va tezlikni oʻlchash.</p>'],
+ ['implements','implements','TypeScript','<p><code>class A implements B</code> A da B interfeysi talab qiladigan barcha aʼzolar borligini vaʼda qiladi. Kompilyator buni tekshiradi. U hech qanday kod qoʻshmaydi, faqat kafolat beradi.</p>'],
+ ['context','ExecutionContext','framework','<p>Nest interceptor va guard larga beradigan, joriy chaqiruvni tasvirlovchi obyekt. <code>getType()</code> transportni beradi, <code>getClass()</code> va <code>getHandler()</code> resolver klassi va metodini beradi, <code>switchToHttp()</code>, <code>switchToRpc()</code> va <code>switchToWs()</code> esa soʻrovga turi aniq kirishni beradi.</p>'],
+ ['callhandler','CallHandler / next.handle()','framework','<p><code>next</code> yoʻlning qolgan qismini (pipe lar va handler) ifodalaydi. <code>next.handle()</code> ni chaqirish uni ishga tushiradi va natijaning Observable ini qaytaradi. Uni hech qachon chaqirmasangiz, handler ishlamaydi; kesh interceptori bazaga murojaat qilmasdan shunday javob beradi.</p>'],
+ ['observable','Observable','RxJS','<p>RxJS kutubxonasidagi vaqt boʻyicha qiymatlar oqimi. Nest har bir handler natijasini shunga oʻraydi, shunda interceptorlar u bilan operatorlar orqali ishlay oladi. Promise bitta qiymat beradi. Observable esa nol, bitta yoki koʻp qiymat berishi va yetkazilishidan oldin oʻzgartirilishi mumkin.</p>'],
+ ['rxpipe','RxJS pipe()','RxJS','<p><code>observable.pipe(op1, op2, …)</code> oqimni operatorlar orqali tartib bilan oʻtkazadi va yangi oqim qaytaradi. Keng tarqalgan operatorlar: <code>tap</code> (kuzatish), <code>map</code> (oʻzgartirish), <code>catchError</code> (xatoni qayta ishlash) va <code>timeout</code>. Uning Nest Pipe lariga hech qanday aloqasi yoʻq.</p>'],
+ ['tap','tap','RxJS','<p>Har bir qiymat uchun funksiya ishlatadigan, lekin qiymatni <strong>oʻzgartirmaydigan</strong> operator. Logging kabi qoʻshimcha ishlar uchun ideal. U faqat qiymat chiqqanda ishlaydi, shuning uchun handler xato tashlasa ishlamaydi.</p>'],
+ ['logger','Logger','framework','<p>Nest ning ichki loggeri. <code>logger.log(message, context)</code> <code>[context]</code> belgisi bilan vaqt yozilgan, rangli qator chiqaradi. Unda <code>error</code>, <code>warn</code>, <code>debug</code> va <code>verbose</code> darajalari ham bor, va uni bitta joyda oʻchirish yoki almashtirish (masalan faylga yozuvchi logger bilan) mumkin; <code>console.log</code> bilan buni qilib boʻlmaydi.</p>'],
+ ['gettype','getType()','framework','<p><code>context.getType()</code> transportni qaytaradi: <code>\'http\'</code>, <code>\'rpc\'</code> yoki <code>\'ws\'</code>, <code>getType&lt;GqlContextType&gt;()</code> ishlatilganda esa <code>\'graphql\'</code> ham. Bu bitta interceptor ga har xil soʻrovlar bilan toʻgʻri ishlash imkonini beradi.</p>'],
+ ['generic','Generiklar &lt;T&gt;','TypeScript','<p>Burchak qavslardagi tur parametrlari. <code>Promise&lt;Member&gt;</code>, <code>Observable&lt;any&gt;</code> va <code>getType&lt;GqlContextType&gt;()</code> qayta ishlatiladigan funksiya yoki klassga bu safar qaysi aniq tur bilan ishlayotganini aytadi.</p>'],
+ ['switchtohttp','switchToHttp()','framework','<p>ExecutionContext ni HTTP koʻrinishiga aylantiradi. <code>getRequest()</code> Express <code>req</code> ini (method, originalUrl, headers, body), <code>getResponse()</code> esa <code>res</code> ni qaytaradi. GraphQL chaqiruvlari uchun ishlamaydi, chunki argumentlar boshqacha joylashgan.</p>'],
+ ['gqlctx','GqlExecutionContext','framework','<p><code>GqlExecutionContext.create(context)</code> umumiy contextni GraphQL uchun qayta oʻraydi. <code>getArgs()</code> resolver argumentlarini, <code>getInfo()</code> query maʼlumotini, <code>getContext()</code> esa Nest <code>req</code> bilan toʻldiradigan GraphQL context obyektini beradi. <code>req.body</code> da <code>query</code>, <code>variables</code> va <code>operationName</code> boʻladi.</p>'],
+ ['stringify','JSON.stringify','JavaScript','<p>Qiymatni JSON matnga aylantiradi. Mongoose hujjatlarida <code>toJSON()</code> bor, shuning uchun ular oddiy maydonlarga aylanadi. Yashirin (<code>select: false</code>) va tanlanmagan maydonlar boʻlmaydi.</p>'],
+ ['slice','slice()','JavaScript','<p><code>text.slice(0, 75)</code> 0 dan 74 gacha boʻlgan belgilarni qaytaradi, asl matn oʻzgarmaydi. Bu yerda u har bir log qatorini qisqa saqlaydi.</p>'],
+ ['datenow','Date.now()','JavaScript','<p>1970-yil 1-yanvardan (UTC) beri oʻtgan millisekundlar. Amaldan oldin va keyin olib, ayirsangiz, davomiylik ms da chiqadi.</p>'],
+ ['template','Template literal','JavaScript','<p>Ichiga qiymat joylash mumkin boʻlgan backtick dagi matn: <code>`After... ${Date.now() - now}ms`</code>. Uning ichidagi <code>\\n</code> yangi qator.</p>'],
+ ['private','private readonly','TypeScript','<p><code>private</code>: aʼzoni faqat shu klass ichidagi kod ishlatishi mumkin. <code>readonly</code>: u bir marta (eʼlon qilinganda yoki konstruktorda) oʻrnatiladi va qayta tayinlanmaydi.</p>'],
+ ['postman','Postman collection','vosita','<p>Saqlangan API soʻrovlari toʻplami. Bu loyiha uni <code>postman/collections</code> da YAML fayllar sifatida saqlaydi, shuning uchun u git da turadi. Papkalar (<code>Member</code>, <code>Property</code>) <code>$kind: collection</code>, GraphQL soʻrovi esa <code>url</code>, <code>query</code> va <code>variables</code> bilan <code>$kind: graphql-request</code>; <code>order</code> tartibni belgilaydi.</p>']
+];
+const gl=$('#gl');
+gl.innerHTML=G.map(([id,t,cat,d])=>`<div class="gi" id="g-${id}"><dt>${t}<small>${cat}</small></dt><dd>${d}</dd></div>`).join('');
+const cnt=$('#gl-count');
+const upd=()=>{
+  const q=$('#q').value.trim().toLowerCase();let n=0;
+  for(const el of gl.children){const hit=!q||el.textContent.toLowerCase().includes(q);el.hidden=!hit;if(hit)n++;}
+  cnt.textContent=q?`${G.length} ta atamadan ${n} tasi mos keldi`:`${G.length} ta atama, har biri uni ishlatadigan commitdan havola qilingan.`;
+};
+$('#q').addEventListener('input',upd);upd();
+}
+</script>
+</body>
+</html>

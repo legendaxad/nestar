@@ -40,4 +40,5 @@ variables: |-
 settings: {}
 schema:
   source: auto
+examples: .resources/SignUp.resources/examples
 order: 2000

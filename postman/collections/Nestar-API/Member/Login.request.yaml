@@ -27,12 +27,13 @@ query: |
           memberImage
           memberFullName
           memberNick
+          accessToken
       }
   }
 variables: |-
   {
     "input":{
-      "memberNick":"Kyle",
+      "memberNick":"Akmal",
       "memberPassword":"kyle2020"
     }
   }

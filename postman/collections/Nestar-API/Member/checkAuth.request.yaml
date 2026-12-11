@@ -1,0 +1,20 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  query CheckAuth {
+      checkAuth
+  }
+
+
+  query CheckAuth2 {
+      checkAuth
+  }
+variables: ""
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 1755

@@ -1,0 +1,16 @@
+$kind: graphql-request
+name: updateMember
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdateMember {
+      updateMember
+  }
+variables: ""
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{user}}"
+schema:
+  source: auto
+order: 1662

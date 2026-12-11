@@ -1,0 +1,17 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation updateMember() {
+    
+  }
+variables: |-
+  {
+    "input":{
+      "memberNick":"Ali",
+      "memberPassword":"kyle2020"
+    }
+  }
+settings: {}
+schema:
+  source: auto
+order: 1755

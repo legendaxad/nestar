@@ -27,18 +27,19 @@ query: |
           deletedAt
           createdAt
           updatedAt
+          accessToken
       }
   }
 variables: |-
   {
     "input":{
-      "memberNick":"Kyle",
+      "memberNick":"kyle",
       "memberPassword":"kyle2020",
-      "memberPhone":"01082302277"
+      "memberPhone":"01082307742",
+      "memberType":"AGENT"
     }
   }
 settings: {}
 schema:
   source: auto
-examples: .resources/SignUp.resources/examples
 order: 2000

@@ -3,6 +3,7 @@ url: http://localhost:3007/graphql
 query: |
   mutation Signup($input: LoginInput!) {
       login(input: $input) {
+
           _id
           memberType
           memberStatus
@@ -28,12 +29,13 @@ query: |
           memberFullName
           memberNick
           accessToken
+
       }
   }
 variables: |-
   {
     "input":{
-      "memberNick":"Akmal",
+      "memberNick":"Ali",
       "memberPassword":"kyle2020"
     }
   }

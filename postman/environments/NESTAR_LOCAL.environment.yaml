@@ -1,0 +1,8 @@
+name: NESTAR_LOCAL
+values:
+  - key: user
+    value: ''
+  - key: agent
+    value: ''
+  - key: admin
+    value: ''

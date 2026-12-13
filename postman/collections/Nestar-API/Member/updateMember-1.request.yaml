@@ -2,10 +2,43 @@ $kind: graphql-request
 name: updateMember
 url: http://localhost:3007/graphql
 query: |
-  mutation UpdateMember {
-      updateMember
+  mutation UpdateMember($input:MemberUpdate!) {
+      updateMember(input:$input) {
+          _id
+          memberType
+          memberStatus
+          memberAuthType
+          memberPhone
+          memberNick
+          memberFullName
+          memberImage
+          memberAddress
+          memberDesc
+          memberProperties
+          memberArticles
+          memberFollowers
+          memberFollowings
+          memberPoints
+          memberLikes
+          memberViews
+          memberComments
+          memberRank
+          memberWarnings
+          memberBlocks
+          deletedAt
+          createdAt
+          updatedAt
+          accessToken
+      }
   }
-variables: ""
+variables: |-
+  {
+      "input":{
+          "_id":"",
+          "memberNick":"ASADBEK"
+
+      }
+  }
 settings: {}
 auth:
   type: bearer

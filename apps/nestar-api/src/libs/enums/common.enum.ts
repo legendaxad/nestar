@@ -1,3 +1,4 @@
+import { registerEnumType } from '@nestjs/graphql';
 export enum Message {
 	SOMETHING_WENT_WRONG = 'Something went wrong. Please try again later.',
 	NO_DATA_FOUND = 'No matching data was found.',
@@ -18,3 +19,10 @@ export enum Message {
 	PROVIDE_ALLOWED_FORMAT = 'Invalid file format. Please upload a supported format.',
 	SELF_SUBSCRIPTION_DENIED = 'You cannot subscribe to your own account.',
 }
+export enum Direction {
+	ASC = 1,
+	DESC = -1,
+}
+registerEnumType(Direction, {
+	name: 'Direction',
+});

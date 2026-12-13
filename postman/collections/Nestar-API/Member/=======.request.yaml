@@ -1,15 +1,12 @@
 $kind: graphql-request
 url: http://localhost:3007/graphql
-query: |
-  mutation UpdateMember {
-      getAllMembersByAdmin
-  }
+query: ""
 variables: ""
 settings: {}
 auth:
   type: bearer
   credentials:
-    token: "{{admin}}"
+    token: ""
 schema:
   source: auto
-order: 1845
+order: 2950

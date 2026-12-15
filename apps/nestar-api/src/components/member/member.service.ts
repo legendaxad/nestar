@@ -58,6 +58,7 @@ export class MemberService {
 		}
 	}
 	public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
+		console.log('asas', input);
 		const result: Member = await this.memberModel
 			.findOneAndUpdate({ _id: memberId, memberStatus: MemberStatus.ACTIVE }, input, { new: true })
 			.exec();
@@ -126,7 +127,6 @@ export class MemberService {
 				},
 			])
 			.exec();
-
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 		return result[0];
 	}

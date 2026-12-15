@@ -43,7 +43,7 @@ variables: |-
           "page": 1,
           "limit": 3,
           "search": {
-              "memberType":"USER"
+             
           }
       }
   }

@@ -8,7 +8,6 @@ import { AppResolver } from './app.resolvers';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
-import { ComponentsPropertyService } from './components.property/components.property.service';
 @Module({
 	imports: [
 		ConfigModule.forRoot(),
@@ -33,6 +32,6 @@ import { ComponentsPropertyService } from './components.property/components.prop
 		DatabaseModule,
 	],
 	controllers: [AppController],
-	providers: [AppService, AppResolver, ComponentsPropertyService],
+	providers: [AppService, AppResolver],
 })
 export class AppModule {}

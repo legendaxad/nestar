@@ -46,4 +46,4 @@ auth:
     token: "{{user}}"
 schema:
   source: auto
-order: 1662
+order: 3000

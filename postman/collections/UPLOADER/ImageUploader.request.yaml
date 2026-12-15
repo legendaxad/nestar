@@ -1,0 +1,29 @@
+$kind: http-request
+url: http://localhost:3007/graphql
+method: POST
+headers:
+  apollo-require-preflight: "true"
+body:
+  type: formdata
+  content:
+    - type: text
+      key: operations
+      value: ' {"query":"mutation ImageUploader($file: Upload!, $target: String!) { imageUploader(file: $file, target: $target) }","variables":{"file":null,"target":"member"}}'
+      description: ""
+      disabled: false
+    - type: text
+      key: map
+      value: '{ "0": ["variables.file"] }'
+      description: ""
+      disabled: false
+    - type: file
+      key: "0"
+      src:
+        - /Users/mac/Downloads/20221217_185256.jpg
+      description: ""
+      disabled: false
+auth:
+  type: bearer
+  credentials:
+    token: "{{user}}"
+order: 1000

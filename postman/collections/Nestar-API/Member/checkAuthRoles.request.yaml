@@ -16,4 +16,4 @@ auth:
     token: "{{admin}}"
 schema:
   source: auto
-order: 2845
+order: 6000

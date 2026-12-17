@@ -179,6 +179,31 @@ export class PropertyService {
 		return result[0];
 	}
 
+	public async updatePropertyByAdmin(input: PropertyUpdate): Promise<Property> {
+		const { propertyStatus, _id } = input;
+
+		const search: T = {
+			_id: _id,
+			propertyStatus: PropertyStatus.ACTIVE,
+		};
+
+		if (propertyStatus === PropertyStatus.SOLD) input.soldAt = moment().toDate();
+		else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = moment().toDate();
+
+		const result = await this.propertyModel.findByIdAndUpdate(search, input, { new: true }).exec();
+		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
+
+		if (input.soldAt !== input.deletedAt) {
+			await this.memberService.memberStatsEditor({
+				_id: result.memberId,
+				targetKey: 'memberProperties',
+				modifier: -1,
+			});
+		}
+
+		return result;
+	}
+
 	private shapeMatchQuery(match: T, input: PropertiesInquiry): void {
 		const {
 			memberId,

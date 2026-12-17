@@ -1,0 +1,73 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdatePropertyByAdmin($input:PropertyUpdate!)  {
+      updatePropertyByAdmin(input: $input) {
+          _id
+          propertyType
+          propertyStatus
+          propertyLocation
+          propertyAddress
+          propertyTitle
+          propertyPrice
+          propertySquare
+          propertyBeds
+          propertyRooms
+          propertyViews
+          propertyLikes
+          propertyComments
+          propertyRank
+          propertyImages
+          propertyDesc
+          propertyBarter
+          propertyRent
+          memberId
+          soldAt
+          deletedAt
+          constructedAt
+          createdAt
+          updatedAt
+          memberData {
+              _id
+              memberType
+              memberStatus
+              memberAuthType
+              memberPhone
+              memberNick
+              memberFullName
+              memberImage
+              memberAddress
+              memberDesc
+              memberProperties
+              memberArticles
+              memberFollowers
+              memberFollowings
+              memberPoints
+              memberLikes
+              memberViews
+              memberComments
+              memberRank
+              memberWarnings
+              memberBlocks
+              deletedAt
+              createdAt
+              updatedAt
+              accessToken
+          }
+      }
+  }
+variables: |-
+  {
+    "input": {
+      "_id":"6b210c7a0513f4263863c95b",
+      "propertyStatus":"SOLD"
+    }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 6000

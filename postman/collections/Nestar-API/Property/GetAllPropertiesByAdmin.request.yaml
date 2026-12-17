@@ -1,5 +1,4 @@
 $kind: graphql-request
-name: GetProperties
 url: http://localhost:3007/graphql
 query: |
   query GetAllPropertiesByAdmin($input:AllPropertiesInquiry!) {

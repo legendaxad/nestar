@@ -41,7 +41,9 @@ variables: |-
           "limit": 5,
           "sort":"propertyPrice",
           "direction":"DESC",
-          "search": {}
+          "search": {
+              "memberId": "6b236f2c08b86f1a80374350"
+          }
       }
   }
 settings: {}
@@ -51,4 +53,4 @@ auth:
     token: "{{agent}}"
 schema:
   source: auto
-order: 3000
+order: 4000

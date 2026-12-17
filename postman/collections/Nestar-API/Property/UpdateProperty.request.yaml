@@ -33,14 +33,14 @@ variables: |-
   {
     "input": {
       "_id":"6b210c7a0513f4263863c95b",
-      "propertyAddress":"City Hall Gwansangu"
+      "propertyStatus":"SOLD"
     }
   }
 settings: {}
 auth:
   type: bearer
   credentials:
-    token: "{{user}}"
+    token: "{{agent}}"
 schema:
   source: auto
-order: 3000
+order: 5000

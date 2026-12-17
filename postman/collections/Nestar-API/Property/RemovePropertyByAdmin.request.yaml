@@ -1,0 +1,43 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation RemovePropertyByAdmin($input:String!) {
+      removePropertyByAdmin(propertyId: $input) {
+          _id
+          propertyType
+          propertyStatus
+          propertyLocation
+          propertyAddress
+          propertyTitle
+          propertyPrice
+          propertySquare
+          propertyBeds
+          propertyRooms
+          propertyViews
+          propertyLikes
+          propertyComments
+          propertyRank
+          propertyImages
+          propertyDesc
+          propertyBarter
+          propertyRent
+          memberId
+          soldAt
+          deletedAt
+          constructedAt
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+    "input": "6b210c7a0513f4263863c95b"
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 5685

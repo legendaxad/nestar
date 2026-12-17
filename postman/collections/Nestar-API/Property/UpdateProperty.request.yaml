@@ -1,8 +1,7 @@
 $kind: graphql-request
-name: GetProperty
 url: http://localhost:3007/graphql
 query: |
-  mutation UpdateProperty($input:PropertyUpdate) {
+  mutation UpdateProperty($input:PropertyUpdate!) {
       updateProperty(input: $input) {
           _id
           propertyType

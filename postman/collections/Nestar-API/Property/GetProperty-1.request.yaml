@@ -1,0 +1,47 @@
+$kind: graphql-request
+name: GetProperty
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdateProperty($input:PropertyUpdate) {
+      updateProperty(input: $input) {
+          _id
+          propertyType
+          propertyStatus
+          propertyLocation
+          propertyAddress
+          propertyTitle
+          propertyPrice
+          propertySquare
+          propertyBeds
+          propertyRooms
+          propertyViews
+          propertyLikes
+          propertyComments
+          propertyRank
+          propertyImages
+          propertyDesc
+          propertyBarter
+          propertyRent
+          memberId
+          soldAt
+          deletedAt
+          constructedAt
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+    "input": {
+      "_id":"6b210c7a0513f4263863c95b",
+      "propertyAddress":"City Hall Gwansangu"
+    }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{user}}"
+schema:
+  source: auto
+order: 3000

@@ -1,0 +1,89 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  query GetProperty($input:String!) {
+      getProperty(propertyId: $input) {
+          _id
+          propertyType
+          propertyStatus
+          propertyLocation
+          propertyAddress
+          propertyTitle
+          propertyPrice
+          propertySquare
+          propertyBeds
+          propertyRooms
+          propertyViews
+          propertyLikes
+          propertyComments
+          propertyRank
+          propertyImages
+          propertyDesc
+          propertyBarter
+          propertyRent
+          memberId
+          soldAt
+          deletedAt
+          constructedAt
+          createdAt
+          updatedAt
+          memberData {
+              _id
+              memberType
+              memberStatus
+              memberAuthType
+              memberPhone
+              memberNick
+              memberFullName
+              memberImage
+              memberAddress
+              memberDesc
+              memberProperties
+              memberArticles
+              memberFollowers
+              memberFollowings
+              memberPoints
+              memberLikes
+              memberViews
+              memberComments
+              memberRank
+              memberWarnings
+              memberBlocks
+              deletedAt
+              createdAt
+              updatedAt
+              accessToken
+          }
+      }
+  }
+variables: |-
+  {
+    "input": {
+      "propertyType": "VILLA",
+      "propertyLocation": "BUSAN",
+      "propertyAddress": "123 Gangnam-daero, Gangnam-gu",
+      "propertyTitle": "Modern 3-Bedroom Apartment in Gangnam",
+      "propertyPrice": 850000,
+      "propertySquare": 120,
+      "propertyBeds": 3,
+      "propertyRooms": 5,
+      "propertyImages": [
+        "uploads/property/048cce69-5ac4-4fd0-8f7f-ced256e98a53.jpg",
+        "uploads/property/abbce098-751b-4127-91bb-8d979cf62182.jpg",
+        "uploads/property/c49cac09-3556-44cf-9bf4-e4cf38da7a1b.jpg",
+        "uploads/property/ffadb82f-46e4-4cf2-a2d1-0b3c3e464da0.jpg"
+      ],
+      "propertyDesc": "Bright, spacious apartment close to the subway, with a city view and a parking spot.",
+      "propertyBarter": false,
+      "propertyRent": false,
+      "constructedAt": "2020-05-01T00:00:00.000Z"
+    }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 2000

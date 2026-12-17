@@ -1,0 +1,57 @@
+$kind: graphql-request
+name: GetProperties
+url: http://localhost:3007/graphql
+query: |
+  query GetAllPropertiesByAdmin($input:AllPropertiesInquiry!) {
+      getAllPropertiesByAdmin(input: $input) {
+          list {
+              _id
+              propertyType
+              propertyStatus
+              propertyLocation
+              propertyAddress
+              propertyTitle
+              propertyPrice
+              propertySquare
+              propertyBeds
+              propertyRooms
+              propertyViews
+              propertyLikes
+              propertyComments
+              propertyRank
+              propertyImages
+              propertyDesc
+              propertyBarter
+              propertyRent
+              memberId
+              soldAt
+              deletedAt
+              constructedAt
+              createdAt
+              updatedAt
+          }
+          metaCounter {
+              total
+          }
+      }
+  }
+variables: |-
+  {
+      "input": {
+          "page": 1,
+          "limit": 5,
+          "sort": "propertyPrice",
+          "direction": "DESC",
+          "search": {
+             
+          }
+      }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 4058

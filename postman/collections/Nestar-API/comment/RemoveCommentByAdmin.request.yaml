@@ -1,0 +1,27 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation RemoveCommentByAdmin($input:String!) {
+      removeCommentByAdmin(commentId: $input) {
+          _id
+          commentStatus
+          commentGroup
+          commentContent
+          commentRefId
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+      "input": "6b27a69bb966e55e36bac3cd"
+      }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: ""
+schema:
+  source: auto
+order: 4000

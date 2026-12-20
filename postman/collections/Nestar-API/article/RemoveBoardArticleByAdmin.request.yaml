@@ -1,0 +1,28 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation RemoveBoardArticleByAdmin ($input:String!){
+      removeBoardArticleByAdmin(articleId: $input) {
+          _id
+          articleCategory
+          articleStatus
+          articleTitle
+          articleContent
+          articleImage
+          articleViews
+          articleLikes
+          articleComments
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: '{  "input": "6b275ff36cd8bf5e0b11d741"}'
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 8000

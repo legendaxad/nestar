@@ -1,0 +1,32 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdateBoardArticleByAdmin($input:BoardArticleUpdate!) {
+      updateBoardArticleByAdmin(input: $input) {
+          _id
+          articleCategory
+          articleStatus
+          articleTitle
+          articleContent
+          articleImage
+          articleViews
+          articleLikes
+          articleComments
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {  "input": {
+      "_id":"6b275ff36cd8bf5e0b11d741",
+      "articleStatus":"DELETE"
+  }}
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 7000

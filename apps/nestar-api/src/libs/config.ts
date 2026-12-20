@@ -22,6 +22,7 @@ export const availablePropertySorts = [
 	'propertyRank',
 	'propertyPrice',
 ];
+export const availableCommentSorts = ['createdAt', 'updatedAt'];
 export const availableArticleSorts = ['createdAt', 'updatedAt', 'articleLikes', 'articleViews'];
 export const lookupMember = {
 	$lookup: {

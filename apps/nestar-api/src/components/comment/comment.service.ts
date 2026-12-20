@@ -28,6 +28,18 @@ export class CommentService {
 	public async createComment(memberId: ObjectId, input: CommentInput): Promise<Comment> {
 		input.memberId = memberId;
 		input.commentRefId = shapeIntoMongoObjectId(input.commentRefId);
+		// make sure the target exists and is active (throws NO_DATA_FOUND otherwise)
+		switch (input.commentGroup) {
+			case CommentGroup.PROPERTY:
+				await this.propertyService.getProperty(null, input.commentRefId);
+				break;
+			case CommentGroup.ARTICLE:
+				await this.boardArticleService.getBoardArticle(null, input.commentRefId);
+				break;
+			case CommentGroup.MEMBER:
+				await this.memberService.getMember(null, input.commentRefId);
+				break;
+		}
 
 		let result: Comment;
 		try {
@@ -36,18 +48,6 @@ export class CommentService {
 			console.log('Error, Service.model:', err instanceof Error ? err.message : err);
 			throw new BadRequestException(Message.CREATE_FAILED);
 		}
-		// // make sure the target exists and is active (throws NO_DATA_FOUND otherwise)
-		// switch (input.commentGroup) {
-		// 	case CommentGroup.PROPERTY:
-		// 		await this.propertyService.getProperty(null, input.commentRefId);
-		// 		break;
-		// 	case CommentGroup.ARTICLE:
-		// 		await this.boardArticleService.getBoardArticle(null, input.commentRefId);
-		// 		break;
-		// 	case CommentGroup.MEMBER:
-		// 		await this.memberService.getMember(null, input.commentRefId);
-		// 		break;
-		// }
 
 		switch (input.commentGroup) {
 			case CommentGroup.PROPERTY:

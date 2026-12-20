@@ -26,7 +26,7 @@ variables: |-
         "sort": "createdAt",
         "direction": "DESC",
         "search": {
-          "commentRefId": "6b27a69bb966e55e36bac3cd"
+          "commentRefId": "6b236f2c298d212df543fd46"
         }
       }}
 settings: {}

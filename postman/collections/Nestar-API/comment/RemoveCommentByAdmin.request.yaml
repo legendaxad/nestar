@@ -21,7 +21,7 @@ settings: {}
 auth:
   type: bearer
   credentials:
-    token: ""
+    token: "{{admin}}"
 schema:
   source: auto
 order: 4000

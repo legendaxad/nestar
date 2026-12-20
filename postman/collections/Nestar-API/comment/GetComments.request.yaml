@@ -1,0 +1,39 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  query GetComments($input:CommentsInquiry!) {
+      getComments(input: $input) {
+          list {
+              _id
+              commentStatus
+              commentGroup
+              commentContent
+              commentRefId
+              memberId
+              createdAt
+              updatedAt
+          }
+          metaCounter {
+              total
+          }
+      }
+  }
+variables: |-
+  {
+      "input": {
+        "page": 1,
+        "limit": 10,
+        "sort": "createdAt",
+        "direction": "DESC",
+        "search": {
+          "commentRefId": "6b27a69bb966e55e36bac3cd"
+        }
+      }}
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: ""
+schema:
+  source: auto
+order: 3000

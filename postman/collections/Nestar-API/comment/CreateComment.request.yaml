@@ -1,0 +1,29 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation CreateComment($input:CommentInput!) {
+      createComment(input: $input) {
+          _id
+          commentStatus
+          commentGroup
+          commentContent
+          commentRefId
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {  "input": {
+        "commentGroup": "PROPERTY",
+        "commentContent": "My Second property",
+        "commentRefId": "6b236f2c298d212df543fd46"
+      }}
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 1000

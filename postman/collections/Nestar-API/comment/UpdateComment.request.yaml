@@ -1,0 +1,30 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdateComment ($input:CommentUpdate!){
+      updateComment(input: $input) {
+          _id
+          commentStatus
+          commentGroup
+          commentContent
+          commentRefId
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+    "input": {
+      "_id":"6b27a69bb966e55e36bac3cd",
+      "commentContent":"ITis the best choice"
+    }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 2000

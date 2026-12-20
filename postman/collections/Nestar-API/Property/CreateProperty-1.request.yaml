@@ -1,4 +1,5 @@
 $kind: graphql-request
+name: CreateProperty
 url: http://localhost:3007/graphql
 query: |
   mutation CreateProperty($input:PropertyInput!) {
@@ -59,4 +60,4 @@ auth:
     token: "{{agent}}"
 schema:
   source: auto
-order: 1000
+order: 1004

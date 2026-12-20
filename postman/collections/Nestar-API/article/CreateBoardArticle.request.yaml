@@ -1,0 +1,34 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation CreateBoardArticle($input:BoardArticleInput!) {
+      createBoardArticle(input: $input) {
+          _id
+          articleCategory
+          articleStatus
+          articleTitle
+          articleContent
+          articleImage
+          articleViews
+          articleLikes
+          articleComments
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {  "input": {
+        "articleCategory": "FREE",
+        "articleTitle": "My first article",
+        "articleContent": "This is the content of my first board article.",
+        "articleImage": "uploads/article/sample.jpg"
+      }}
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 2000

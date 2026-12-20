@@ -1,0 +1,32 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation UpdateBoardArticle($input:BoardArticleUpdate!) {
+      updateBoardArticle(input: $input) {
+          _id
+          articleCategory
+          articleStatus
+          articleTitle
+          articleContent
+          articleImage
+          articleViews
+          articleLikes
+          articleComments
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {  "input": {
+      "_id":"6b276176a1ffbeb444610ddf",
+      "articleTitle":"Hi IS"
+  }}
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 4000

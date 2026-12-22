@@ -1,0 +1,43 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation LikeTargetProperty($input:String!) {
+      likeTargetProperty(propertyId: $input) {
+          _id
+          propertyType
+          propertyStatus
+          propertyLocation
+          propertyAddress
+          propertyTitle
+          propertyPrice
+          propertySquare
+          propertyBeds
+          propertyRooms
+          propertyViews
+          propertyLikes
+          propertyComments
+          propertyRank
+          propertyImages
+          propertyDesc
+          propertyBarter
+          propertyRent
+          memberId
+          soldAt
+          deletedAt
+          constructedAt
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+      "input": "6b236f2c298d212df543fd46"
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin}}"
+schema:
+  source: auto
+order: 7000

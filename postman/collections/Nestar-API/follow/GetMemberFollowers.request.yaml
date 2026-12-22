@@ -1,0 +1,66 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  query GetMemberFollowers($input:FollowInquiry!) {
+      getMemberFollowers(input: $input) {
+          list {
+              _id
+              followingId
+              followerId
+              createdAt
+              updatedAt
+              meLiked {
+                  memberId
+                  likeRefId
+                  myFavorite
+              }
+              meFollowed {
+                  followingId
+                  followerId
+                  myFollowing
+              }
+              followerData {
+                  _id
+                  memberType
+                  memberStatus
+                  memberAuthType
+                  memberPhone
+                  memberNick
+                  memberFullName
+                  memberImage
+                  memberAddress
+                  memberDesc
+                  memberProperties
+                  memberArticles
+                  memberFollowers
+                  memberFollowings
+                  memberPoints
+                  memberLikes
+                  memberViews
+                  memberComments
+                  memberRank
+                  memberWarnings
+                  memberBlocks
+                  deletedAt
+                  createdAt
+                  updatedAt
+                  accessToken
+              }
+          }
+          metaCounter {
+              total
+          }
+      }
+  }
+variables: |-
+  {
+      "input": { "page": 1, "limit": 10, "search": { "followingId": "6b1bc29649025e45115e17a2" } }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 3000

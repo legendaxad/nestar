@@ -1,0 +1,29 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  query GetMemberFollowings($input: FollowInquiry!) {
+      getMemberFollowings(input: $input) {
+          list {
+              _id
+              followingId
+              followerId
+              createdAt
+              updatedAt
+          }
+          metaCounter {
+              total
+          }
+      }
+  }
+variables: |-
+  {
+      "input": { "page": 1, "limit": 10, "search": { "followerId": "6b1bc29649025e45115e17a2" } }
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{agent}}"
+schema:
+  source: auto
+order: 2000

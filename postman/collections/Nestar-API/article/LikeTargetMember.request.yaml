@@ -1,0 +1,31 @@
+$kind: graphql-request
+url: http://localhost:3007/graphql
+query: |
+  mutation LikeTargetBoardArticle($input:String!) {
+      likeTargetBoardArticle(articleId: $input) {
+          _id
+          articleCategory
+          articleStatus
+          articleTitle
+          articleContent
+          articleImage
+          articleViews
+          articleLikes
+          articleComments
+          memberId
+          createdAt
+          updatedAt
+      }
+  }
+variables: |-
+  {
+      "input": "6b2a48ac7aa8bfb90cfa76c8"
+  }
+settings: {}
+auth:
+  type: bearer
+  credentials:
+    token: "{{user}}"
+schema:
+  source: auto
+order: 9000

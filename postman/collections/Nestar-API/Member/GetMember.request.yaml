@@ -28,20 +28,25 @@ query: |+
           createdAt
           updatedAt
           accessToken
+          meLiked {
+              memberId
+              likeRefId
+              myFavorite
+          }
       }
   }
 
 
-              
+                          
 variables: |-
   {
-      "input":"6b1bc1de49025e45115e1790"
+      "input":"6b1bc29649025e45115e17a2"
   }
 settings: {}
 auth:
   type: bearer
   credentials:
-    token: "{{user}}"
+    token: "{{agent}}"
 schema:
   source: auto
 order: 4000

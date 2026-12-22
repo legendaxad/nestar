@@ -1,7 +1,7 @@
 $kind: graphql-request
 url: http://localhost:3007/graphql
 query: |
-  query GetProperty($input:String!) {
+  query GetProperty($input: String!) {
       getProperty(propertyId: $input) {
           _id
           propertyType
@@ -54,17 +54,22 @@ query: |
               updatedAt
               accessToken
           }
+          meLiked {
+              memberId
+              likeRefId
+              myFavorite
+          }
       }
   }
 variables: |-
   {
-    "input": "6b210c7a0513f4263863c95b"
+    "input": "6b236f2c298d212df543fd46"
   }
 settings: {}
 auth:
   type: bearer
   credentials:
-    token: "{{user}}"
+    token: "{{admin}}"
 schema:
   source: auto
 order: 2000

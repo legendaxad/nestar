@@ -1,15 +1,15 @@
 $kind: graphql-request
+name: Unsubscribe
 url: http://localhost:3007/graphql
 query: |
-  mutation unsubscribe($input: String!) {
-      subscribe(input: $input) {
+  mutation Unsubscribe ($input:String!) {
+      unsubscribe(input: $input) {
           _id
           followingId
           followerId
           createdAt
           updatedAt
       }
-     
   }
 variables: |-
   {

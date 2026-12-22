@@ -12,7 +12,7 @@ import { Message } from '../../libs/enums/common.enum';
 @Injectable()
 export class FollowService {
 	constructor(
-		@InjectModel('follows') private readonly followModel: Model<Follower | Following>,
+		@InjectModel('Follow') private readonly followModel: Model<Follower | Following>,
 		private memberService: MemberService,
 	) {}
 

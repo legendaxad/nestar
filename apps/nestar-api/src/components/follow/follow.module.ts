@@ -10,7 +10,7 @@ import { MemberModule } from '../member/member.module';
 	imports: [
 		MongooseModule.forFeature([
 			{
-				name: 'follows',
+				name: 'Follow',
 				schema: FollowSchema,
 			},
 		]),

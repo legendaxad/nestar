@@ -8,7 +8,7 @@ import { Direction, Message } from '../../libs/enums/common.enum';
 import { LikeGroup } from '../../libs/enums/like.enum';
 import { OrdinaryInquiry } from '../../libs/dto/property/property.input';
 import { Properties } from '../../libs/dto/property/property';
-import { lookupAuthMemberLiked, lookupFavorite } from '../../libs/config';
+import { lookupFavorite } from '../../libs/config';
 
 @Injectable()
 export class LikeService {
@@ -66,8 +66,7 @@ export class LikeService {
 							{ $skip: (page - 1) * limit }, //
 							{ $limit: limit },
 							lookupFavorite,
-							lookupAuthMemberLiked(memberId),
-							{ $unwind: '$favoriteProperty' },
+							{ $unwind: '$favoriteProperty.memberData' },
 						],
 						metaCounter: [{ $count: 'total' }],
 					},
@@ -76,7 +75,7 @@ export class LikeService {
 			.exec();
 
 		const result: Properties = { list: [], metaCounter: data[0].metaCounter };
-		result.list = data[0].list.map((ele) => ele.favoriteProperty);
+		result.list = data[0].list.map((ele) => ({ ...ele.favoriteProperty, meLiked: ele.meLiked }));
 
 		return result;
 	}

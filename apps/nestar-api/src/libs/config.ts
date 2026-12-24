@@ -50,6 +50,14 @@ export const lookupFollowingData = {
 	},
 };
 
+export const lookupFavorite = {
+	$lookup: {
+		from: 'members',
+		localField: 'favoriteProperty.memberId',
+		foreignField: '_id',
+		as: 'favoriteProperty.memberData',
+	},
+};
 /** meLiked: has the authenticated member liked the document at targetRefId? ([] for guests) */
 export const lookupAuthMemberLiked = (memberId: any, targetRefId: string = '$_id') => {
 	return {

@@ -1,6 +1,7 @@
 import { ObjectId } from 'bson';
 import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
+import { LookupAuthMemberFollowed } from './types/common';
 export const availableAgentSorts = ['createdAt', 'updatedAt', 'memberLikes', 'memberViews', 'memberRank'];
 export const availableMemberSorts = ['createdAt', 'updatedAt', 'memberLikes', 'memberViews'];
 export const shapeIntoMongoObjectId = (target: any) => {
@@ -71,7 +72,7 @@ export const lookupAuthMemberLiked = (memberId: any, targetRefId: string = '$_id
 };
 
 /** meFollowed: does the authenticated member (followerId) follow the member at followingId? ([] for guests) */
-export const lookupAuthMemberFollowed = (input: { followerId: any; followingId: string }) => {
+export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
 	const { followerId, followingId } = input;
 	return {
 		$lookup: {

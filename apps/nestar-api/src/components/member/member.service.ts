@@ -11,7 +11,7 @@ import { MemberUpdate } from '../../libs/dto/member/member.update';
 import { StatisticModifier, T } from '../../libs/types/common';
 import { ViewService } from '../view/view.service';
 import { ViewInput } from '../../libs/dto/view/view.input';
-import { lookupAuthMemberLiked, shapeIntoMongoObjectId } from '../../libs/config';
+import { lookupAuthMemberFollowed, lookupAuthMemberLiked, shapeIntoMongoObjectId } from '../../libs/config';
 import { ViewGroup } from '../../libs/enums/view.enum';
 import { LikeService } from '../like/like.service';
 import { LikeInput } from '../../libs/dto/like/like.input';
@@ -146,6 +146,7 @@ export class MemberService {
 								$limit: input.limit,
 							},
 							lookupAuthMemberLiked(memberId),
+							lookupAuthMemberFollowed({ followerId: memberId, followingId: '$_id' }),
 						],
 						metaCounter: [{ $count: 'total' }],
 					},

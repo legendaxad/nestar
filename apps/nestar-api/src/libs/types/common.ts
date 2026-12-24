@@ -9,3 +9,8 @@ export interface StatisticModifier {
 	targetKey: string;
 	modifier: number;
 }
+
+export interface LookupAuthMemberFollowed {
+	followerId: any;
+	followingId: string;
+}

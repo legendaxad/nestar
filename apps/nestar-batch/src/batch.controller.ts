@@ -46,4 +46,8 @@ export class BatchController {
 			this.logger.error(err);
 		}
 	}
+	@Get()
+	getHello(): string {
+		return this.batchService.getHello();
+	}
 }
